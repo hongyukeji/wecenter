@@ -51,7 +51,7 @@ $config['feature_thumbnail'] = array(
 		"h" => 240
 	),
 	'max' => array(
-		"w" => 990,
+		"w" => 980,
 		"h" => 240
 	)
 );

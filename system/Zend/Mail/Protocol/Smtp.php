@@ -161,7 +161,7 @@ class Zend_Mail_Protocol_Smtp extends Zend_Mail_Protocol_Abstract
      *
      * @return boolean
      */
-    // Modify by WeCenter
+    // Modify by HongYu
     public function connect()
     {
         return $this->_connect($this->_transport, $this->_host, $this->_port);

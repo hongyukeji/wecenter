@@ -258,7 +258,7 @@ abstract class Zend_Mail_Protocol_Abstract
      * @throws Zend_Mail_Protocol_Exception
      * @return boolean
      */
-    // Modify by WeCenter
+    // Modify by HongYu
     protected function _connect($transport, $host, $port)
     {
         $errorNum = 0;

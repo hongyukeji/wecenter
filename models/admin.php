@@ -1,13 +1,13 @@
 <?php
 /*
 +--------------------------------------------------------------------------
-|   WeCenter [#RELEASE_VERSION#]
+|   HongYu [#RELEASE_VERSION#]
 |   ========================================
-|   by WeCenter Software
-|   © 2011 - 2014 WeCenter. All Rights Reserved
-|   http://www.wecenter.com
+|   by HongYu Software
+|   © 2011 - 2014 HongYu. All Rights Reserved
+|   http://bbs.hongyuvip.com
 |   ========================================
-|   Support: WeCenter@qq.com
+|   Support: admin@hongyuvip.com
 |
 +---------------------------------------------------------------------------
 */
@@ -218,7 +218,7 @@ class admin_class extends AWS_MODEL
         if ($notifications['last_version']['build_day'] > G_VERSION_BUILD)
         {
             $notifications_texts[] = array(
-                                            'url' => 'http://www.wecenter.com/downloads/',
+                                            'url' => 'http://bbs.hongyuvip.com/downloads/',
                                             'text' => AWS_APP::lang()->_t('程序需要更新，最新版本为 %s', $notifications['last_version']['version'])
                                         );
         }

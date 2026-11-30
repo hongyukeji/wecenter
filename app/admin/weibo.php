@@ -1,14 +1,14 @@
 <?php
 /*
 +--------------------------------------------------------------------------
-|   WeCenter [#RELEASE_VERSION#]
+|   HongYu [#RELEASE_VERSION#]
 |   =======
 =================================
-|   by WeCenter Software
-|   © 2011 - 2014 WeCenter. All Rights Reserved
-|   http://www.wecenter.com
+|   by HongYu Software
+|   © 2011 - 2014 HongYu. All Rights Reserved
+|   http://bbs.hongyuvip.com
 |   ========================================
-|   Support: WeCenter@qq.com
+|   Support: admin@hongyuvip.com
 |
 +---------------------------------------------------------------------------
 */

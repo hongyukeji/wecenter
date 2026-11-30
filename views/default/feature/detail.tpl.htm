@@ -7,7 +7,12 @@
 				<h2><?php _e('专题'); ?>: <?php echo $this->feature_info['title']; ?></h2>
 
 				<?php if ($this->feature_info['icon']) { ?>
-				<div class="img" style="background:url(<?php echo get_feature_pic_url('max', $this->feature_info['icon']); ?>) no-repeat;"></div>
+				<!--<div class="img" style="background:url(<?php echo get_feature_pic_url('max', $this->feature_info['icon']); ?>) no-repeat;">-->
+				<div class="img pull-left" style="height: auto">
+					<a class="pull-left" href="<?php echo $this->feature_info['url']; ?>" target="_blank">
+						<img src="<?php echo get_feature_pic_url('max', $this->feature_info['icon']); ?>" width="980" alt="">
+					</a>
+				</div>
 				<?php } ?>
 			</div>
 		</div>

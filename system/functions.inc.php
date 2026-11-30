@@ -1,25 +1,25 @@
 <?php
 /**
- * WeCenter Framework
+ * HongYu Framework
  *
  * An open source application development framework for PHP 5.2.2 or newer
  *
- * @package		WeCenter Framework
- * @author		WeCenter Dev Team
- * @copyright	Copyright (c) 2011 - 2014, WeCenter, Inc.
- * @license		http://www.wecenter.com/license/
- * @link		http://www.wecenter.com/
+ * @package		HongYu Framework
+ * @author		HongYu Dev Team
+ * @copyright	Copyright (c) 2011 - 2014, HongYu, Inc.
+ * @license		http://bbs.hongyuvip.com/license/
+ * @link		http://bbs.hongyuvip.com/
  * @since		Version 1.0
  * @filesource
  */
 
 /**
- * WeCenter 系统函数类
+ * HongYu 系统函数类
  *
- * @package		WeCenter
+ * @package		HongYu
  * @subpackage	System
  * @category	Libraries
- * @author		WeCenter Dev Team
+ * @author		HongYu Dev Team
  */
 
 /**
@@ -572,7 +572,7 @@ function show_error($exception_message, $error_message = '')
 
 	if (get_setting('report_diagnostics') == 'Y' AND class_exists('AWS_APP', false))
 	{
-		AWS_APP::mail()->send('wecenter_report@outlook.com', '[' . G_VERSION . '][' . G_VERSION_BUILD . '][' . base_url() . ']' . $error_message, nl2br($exception_message), get_setting('site_name'), 'WeCenter');
+		AWS_APP::mail()->send('wecenter_report@outlook.com', '[' . G_VERSION . '][' . G_VERSION_BUILD . '][' . base_url() . ']' . $error_message, nl2br($exception_message), get_setting('site_name'), 'HongYu');
 	}
 
 	echo _show_error($exception_message);

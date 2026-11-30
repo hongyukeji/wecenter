@@ -235,7 +235,7 @@
         {
             if (QR_LOG_DIR !== false) {
                 if ($err != '') {
-                    // Modify by WeCenter
+                    // Modify by HongYu
                     throw new Zend_Exception($err);
                 }
             }

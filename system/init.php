@@ -1,13 +1,13 @@
 <?php
 /*
 +--------------------------------------------------------------------------
-|   WeCenter [#RELEASE_VERSION#]
+|   HongYu [#RELEASE_VERSION#]
 |   ========================================
-|   by WeCenter Software
-|   © 2011 - 2014 WeCenter. All Rights Reserved
-|   http://www.wecenter.com
+|   by HongYu Software
+|   © 2011 - 2014 HongYu. All Rights Reserved
+|   http://bbs.hongyuvip.com
 |   ========================================
-|   Support: WeCenter@qq.com
+|   Support: admin@hongyuvip.com
 |
 +---------------------------------------------------------------------------
 */
@@ -18,15 +18,15 @@ define('ENVIRONMENT_PHP_VERSION', '5.2.2');
 
 if (substr(PHP_VERSION, -4) == 'hhvm')
 {
-	die('Error: WeCenter not support HHVM currently');
+	die('Error: HongYu not support HHVM currently');
 }
 else if (version_compare(PHP_VERSION, ENVIRONMENT_PHP_VERSION, '<'))
 {
-	die('Error: WeCenter require PHP version ' . ENVIRONMENT_PHP_VERSION . ' or newer');
+	die('Error: HongYu require PHP version ' . ENVIRONMENT_PHP_VERSION . ' or newer');
 }
 else if (version_compare(PHP_VERSION, '6.0', '>='))
 {
-	die('Error: WeCenter not support PHP version 6 currently');
+	die('Error: HongYu not support PHP version 6 currently');
 }
 
 define('START_TIME', microtime(TRUE));

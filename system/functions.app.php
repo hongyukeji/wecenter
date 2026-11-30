@@ -1,25 +1,25 @@
 <?php
 /**
- * WeCenter Framework
+ * HongYu Framework
  *
  * An open source application development framework for PHP 5.2.2 or newer
  *
- * @package		WeCenter Framework
- * @author		WeCenter Dev Team
- * @copyright	Copyright (c) 2011 - 2014, WeCenter, Inc.
- * @license		http://www.wecenter.com/license/
- * @link		http://www.wecenter.com/
+ * @package		HongYu Framework
+ * @author		HongYu Dev Team
+ * @copyright	Copyright (c) 2011 - 2014, HongYu, Inc.
+ * @license		http://bbs.hongyuvip.com/license/
+ * @link		http://bbs.hongyuvip.com/
  * @since		Version 1.0
  * @filesource
  */
 
 /**
- * WeCenter APP 函数类
+ * HongYu APP 函数类
  *
- * @package		WeCenter
+ * @package		HongYu
  * @subpackage	App
  * @category	Libraries
- * @author		WeCenter Dev Team
+ * @author		HongYu Dev Team
  */
 
 

@@ -1,13 +1,13 @@
 <?php
 /*
 +--------------------------------------------------------------------------
-|   WeCenter [#RELEASE_VERSION#]
+|   HongYu [#RELEASE_VERSION#]
 |   ========================================
-|   by WeCenter Software
-|   © 2011 - 2014 WeCenter. All Rights Reserved
-|   http://www.wecenter.com
+|   by HongYu Software
+|   © 2011 - 2014 HongYu. All Rights Reserved
+|   http://bbs.hongyuvip.com
 |   ========================================
-|   Support: WeCenter@qq.com
+|   Support: admin@hongyuvip.com
 |
 +---------------------------------------------------------------------------
 */
@@ -60,7 +60,11 @@ class email_class extends AWS_MODEL
 		{
 			$$key = str_replace('[#user_name#]', $data['user_name'], $val);
 			$$key = str_replace('[#site_name#]', get_setting('site_name'), $$key);
-						foreach ($data AS $k => $v)			{				$$key = str_replace('[#' . $k . '#]', $data[$k], $$key);			}
+			
+			foreach ($data AS $k => $v)
+			{
+				$$key = str_replace('[#' . $k . '#]', $data[$k], $$key);
+			}
 		}
 
 		if (in_array($action, array(

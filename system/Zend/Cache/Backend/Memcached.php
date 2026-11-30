@@ -131,7 +131,7 @@ class Zend_Cache_Backend_Memcached extends Zend_Cache_Backend implements Zend_Ca
             }
             $this->setOption('servers', $value);
         }
-        // Modify by WeCenter
+        // Modify by HongYu
         if (defined('IN_SAE')){
             $this->_memcache = memcache_init();
         } else {
