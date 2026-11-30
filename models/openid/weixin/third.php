@@ -115,7 +115,7 @@ class openid_weixin_third_class extends AWS_MODEL
         return $this->delete('weixin_third_party_api', 'id = ' . $id);
     }
 
-    public function update_third_party_api($id = null, $action, $url, $token, $enabled = null, $account_id = null, $rank = null)
+    public function update_third_party_api($id, $action, $url, $token, $enabled = null, $account_id = null, $rank = null)
     {
         if ($action == 'update' AND !is_digits($id) OR $action == 'add' AND !is_digits($account_id))
         {

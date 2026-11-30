@@ -485,7 +485,7 @@ class edm_class extends AWS_MODEL
         return $this->model('setting')->set_vars(array('admin_notifications' => $admin_notifications));
     }
 
-    public function update_receiving_email_config($id = null, $action, $receiving_email_config = array())
+    public function update_receiving_email_config($id, $action, $receiving_email_config = array())
     {
         if ($action == 'update' AND !is_digits($id))
         {

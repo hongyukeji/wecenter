@@ -232,10 +232,9 @@ class notify_class extends AWS_MODEL
 
 			$tmp_data['anonymous'] = $data['anonymous'];
 
-			if ($data['from_uid'])
+			$user_info = $user_infos[$data['from_uid'] ?? 0] ?? null;
+			if ($user_info)
 			{
-				$user_info = $user_infos[$data['from_uid']];
-
 				$tmp_data['p_user_name'] = $user_info['user_name'];
 				$tmp_data['p_url'] = get_js_url('/people/' . $user_info['url_token']);
 			}
@@ -253,7 +252,7 @@ class notify_class extends AWS_MODEL
 					{
 						if (!$article_list[$data['article_id']])
 						{
-							continue;
+							continue 2;
 						}
 
 						$tmp_data['title'] = $article_list[$data['article_id']]['title'];
@@ -307,7 +306,7 @@ class notify_class extends AWS_MODEL
 							{
 								if (!$question_list[$data['question_id']])
 								{
-									continue;
+									continue 3;
 								}
 
 								$tmp_data['title'] = $question_list[$data['question_id']]['question_content'];
@@ -428,9 +427,7 @@ class notify_class extends AWS_MODEL
 				case self::CATEGORY_PEOPLE :
 					if (!$user_info)
 					{
-						unset($tmp_data);
-
-						continue;
+						continue 2;
 					}
 
 					$tmp_data['key_url'] = $tmp_data['p_url'] . '?' . $token;

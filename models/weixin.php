@@ -1204,7 +1204,7 @@ class weixin_class extends AWS_MODEL
         return $this->query_all("SELECT * FROM `" . get_table('weixin_reply_rule') . "`", null, null, 'account_id = ' . intval($account_id), 'keyword');
     }
 
-    public function add_reply_rule($account_id = 0, $keyword, $title, $description = '', $link = '', $image_file = '')
+    public function add_reply_rule($account_id, $keyword, $title, $description = '', $link = '', $image_file = '')
     {
         return $this->insert('weixin_reply_rule', array(
             'account_id' => intval($account_id),

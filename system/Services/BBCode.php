@@ -150,7 +150,6 @@ class Services_BBCode
         // Replace [list=1|a]...[/list] with <ul|ol><li>...</li></ul|ol>
         $this->bbcode_table["/\[list=(1|a)\](.*?)\[\/list\]/is"] = '_list_advance_callback';
 
-        return $this;
     }
 
     public function parse($text, $escapeHTML = false, $nr2br = false)

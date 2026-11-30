@@ -282,7 +282,7 @@ class actions_class extends AWS_MODEL
 						{
 							unset($action_list[$key]);
 
-							continue;
+							continue 2;
 						}
 
 						$final_list_answer_ids[] = $action_list[$key]['answer_info']['answer_id'];

@@ -170,7 +170,7 @@ class help_class extends AWS_MODEL
         return $data_raw;
     }
 
-    public function save_chapter($id = null, $title, $description = null, $url_token = null)
+    public function save_chapter($id, $title, $description = null, $url_token = null)
     {
         if (isset($id) AND !is_digits($id) OR !$title)
         {

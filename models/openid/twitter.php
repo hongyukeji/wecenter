@@ -39,7 +39,7 @@ class openid_twitter_class extends AWS_MODEL
 
     public $user_info;
 
-    public function build_auth_header($args = array(), $request_url, $request_method)
+    public function build_auth_header($args, $request_url, $request_method)
     {
         if (isset($args) AND !is_array($args))
         {
