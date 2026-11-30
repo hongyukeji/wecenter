@@ -2,7 +2,7 @@
 <?php if ($_GET['page'] == 0 AND count($this->list) > 0) { ?>
 <a href="javascript:;" class="aw-load-more-content warmming collapse" onclick="reload_list(0);" id="new_actions_tip"><span><?php _e('%s 条新动态, 点击查看', '<em id="new_action_num"></em>'); ?></span></a>
 <?php } ?>
-<?php foreach ($this->list AS $key => $val) { ?>
+<?php foreach ($this->list AS $key => $val) { $agree_users = $val['answer_info']['agree_users'] ?? array(); ?>
 <div class="aw-item" data-history-id="<?php echo $val['history_id']; ?>">
 	<div class="mod-head">
 		<?php if ($val['question_info']['anonymous'] == 0 OR !$val['question_info']) { ?><a data-id="<?php echo $val['user_info']['uid']; ?>" class="aw-user-img aw-border-radius-5" href="people/<?php echo $val['user_info']['url_token']; ?>"><img src="<?php echo get_avatar_url($val['user_info']['uid'], 'mid'); ?>" alt="<?php echo $val['user_info']['user_name']; ?>" /><?php if ($val['user_info']['verified']) { ?><?php if ($val['user_info']['verified'] == 'personal') { ?><i class="icon icon-v"></i><?php } else { ?><i class="icon icon-v i-ve"></i><?php } ?><?php } ?></a><?php } else { ?><a href="javascript:;" class="aw-user-img aw-border-radius-5"><img src="<?php echo G_STATIC_URL; ?>/common/avatar-mid-img.png" alt="<?php _e('匿名用户'); ?>" /></a><?php } ?>
@@ -24,13 +24,13 @@
 			<?php } ?>
 		</p>
 		<h4><a href="<?php echo $val['link']; ?>"><?php echo $val['title']; ?></a></h4>
-		<p class="text-color-999 aw-agree-by<?php if (count($val['answer_info']['agree_users']) == 0) { ?> collapse<?php } ?>">
+		<p class="text-color-999 aw-agree-by<?php if (!$agree_users) { ?> collapse<?php } ?>">
 			<?php _e('赞同来自'); ?>:
-			<?php if ($val['answer_info']['agree_users']) { $count = 0; ?>
-			<?php foreach ($val['answer_info']['agree_users'] as $uid => $user) { ?>
+			<?php if ($agree_users) { $count = 0; ?>
+			<?php foreach ($agree_users as $user) { ?>
 				<?php if ($count > 0) { ?><em<?php if ($count >= 5) { ?> class="collapse"<?php } ?>>、</em><?php } ?><a href="people/<?php echo $user['url_token']; ?>" data-id="<?php echo $user['uid']; ?>" class="aw-user-name<?php if ($count >= 5) { ?> collapse<?php } ?>"><?php echo $user['user_name']; ?></a>
 			<?php $count++; } ?>
-			<?php if (count($val['answer_info']['agree_users']) >= 5) { ?><a href="javascript:;" class="aw-agree-by-show" onclick="$(this).parents('.aw-agree-by').find('em,a').removeClass('collapse'); $(this).remove();"><?php _e('更多'); ?> »</a><?php } ?>
+			<?php if (count($agree_users) >= 5) { ?><a href="javascript:;" class="aw-agree-by-show" onclick="$(this).parents('.aw-agree-by').find('em,a').removeClass('collapse'); $(this).remove();"><?php _e('更多'); ?> »</a><?php } ?>
 			<?php } ?>
 		</p>
 	</div>
@@ -62,7 +62,7 @@
 					<?php foreach($val['answer_info']['attachs'] AS $t_key => $t_val) { ?>
 					<?php if ($t_val['is_image']): ?>
 						<a href="javascript:;" onclick="AWS.content_switcher($('#detail_<?php echo $val['history_id']; ?>'), $('#detail_more_<?php echo $val['history_id']; ?>'));">
-							<img class="img-thumbnail" src="<?php echo $t_val[thumb]; ?>" alt="<?php echo $t_val['file_name']; ?>" />
+							<img class="img-thumbnail" src="<?php echo $t_val['thumb']; ?>" alt="<?php echo $t_val['file_name']; ?>" />
 						</a>
 					<?php endif; ?>
 				  <?php } ?>

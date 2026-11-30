@@ -83,3 +83,17 @@ require_once ROOT_PATH . 'system/Services/Diff.php';
 $diff = new Services_diff('原有内容 alpha', '原有内容 bravo');
 $html = $diff->get_Text_Diff_Renderer_inline();
 check_runtime(str_contains($html, '<del>alpha</del>') && str_contains($html, '<ins>bravo</ins>'), 'topic history renders removed and added text');
+
+if (function_exists('finfo_open')) {
+    $fixture = tempnam(sys_get_temp_dir(), 'forum-mime-');
+    try {
+        file_put_contents($fixture, "forum upload MIME fixture\n");
+        (new ReflectionMethod(core_upload::class, 'file_mime_type'))->invoke($upload, array(
+            'tmp_name' => $fixture,
+            'type' => 'image/png',
+        ));
+        check_runtime($upload->file_type === 'text/plain', 'Fileinfo object detects MIME independently of the client');
+    } finally {
+        unlink($fixture);
+    }
+}

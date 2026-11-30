@@ -113,7 +113,7 @@ class admin_class extends AWS_MODEL
 
         if ($receiving_email_global_config['enabled'] == 'question')
         {
-            $admin_notifications['received_email_approval'] = $this->count('received_email', 'question_id IS NULL AND ticket_id IS NUL');
+            $admin_notifications['received_email_approval'] = $this->count('received_email', 'question_id IS NULL AND ticket_id IS NULL');
         }
 
         AWS_APP::cache()->set('admin_notifications', $admin_notifications, 1800);

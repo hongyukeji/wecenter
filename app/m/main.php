@@ -184,25 +184,20 @@ class main extends AWS_CONTROLLER
 
 			$this->model('message')->set_message_read($_GET['dialog_id'], $this->user_id);
 
-			if ($list = $this->model('message')->get_message_by_dialog_id($_GET['dialog_id']))
+			$is_sender = $dialog['sender_uid'] == $this->user_id;
+			$recipient_uid = $is_sender ? $dialog['recipient_uid'] : $dialog['sender_uid'];
+			$recipient_user = $this->model('account')->get_user_info_by_uid($recipient_uid);
+			$list_data = array();
+
+			foreach ($this->model('message')->get_message_by_dialog_id($_GET['dialog_id']) as $message)
 			{
-				if ($dialog['sender_uid'] != $this->user_id)
+				if ($is_sender ? $message['sender_remove'] : $message['recipient_remove'])
 				{
-					$recipient_user = $this->model('account')->get_user_info_by_uid($dialog['sender_uid']);
-				}
-				else
-				{
-					$recipient_user = $this->model('account')->get_user_info_by_uid($dialog['recipient_uid']);
+					continue;
 				}
 
-				foreach ($list as $key => $value)
-				{
-					$value['message'] = FORMAT::parse_links($value['message']);
-					$value['user_name'] = $recipient_user['user_name'];
-					$value['url_token'] = $recipient_user['url_token'];
-
-					$list_data[] = $value;
-				}
+				$message['message'] = FORMAT::parse_links($message['message']);
+				$list_data[] = $message;
 			}
 
 			$this->crumb(AWS_APP::lang()->_t('私信对话') . ': ' . $recipient_user['user_name'], '/m/inbox/dialog_id-' . intval($_GET['dialog_id']));
@@ -380,6 +375,13 @@ class main extends AWS_CONTROLLER
 			$answer_list = array();
 		}
 
+		if ($question_info['best_answer'] && intval($_GET['page']) < 2
+		    && !in_array($question_info['best_answer'], array_column($answer_list, 'answer_id')))
+		{
+			$best_answer = $this->model('answer')->get_answer_list_by_question_id($question_info['question_id'], 1, 'answer_id = ' . intval($question_info['best_answer']));
+			$answer_list = array_merge($best_answer, $answer_list);
+		}
+
 		$answer_ids = array();
 		$answer_uids = array();
 
@@ -392,11 +394,6 @@ class main extends AWS_CONTROLLER
 			{
 				$has_attach_answer_ids[] = $answer['answer_id'];
 			}
-		}
-
-		if (!in_array($question_info['best_answer'], $answer_ids) AND intval($_GET['page']) < 2)
-		{
-			$answer_list = array_merge($this->model('answer')->get_answer_list_by_question_id($question_info['question_id'], 1, 'answer_id = ' . $question_info['best_answer']), $answer_list);
 		}
 
 		if ($answer_ids)

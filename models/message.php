@@ -139,6 +139,8 @@ class message_class extends AWS_MODEL
 
 	public function get_message_by_dialog_id($dialog_id)
 	{
+		$message = array();
+
 		if ($inbox = $this->fetch_all('inbox', 'dialog_id = ' . intval($dialog_id), 'id DESC'))
 		{
 			foreach ($inbox AS $key => $val)

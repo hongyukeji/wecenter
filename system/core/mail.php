@@ -156,12 +156,21 @@ class core_mail
             return $transport_error;
         }
 
-        if (strtoupper($mail_config['charset']) != 'UTF-8')
+        $charset = trim($mail_config['charset'] ?? '') ?: 'UTF-8';
+
+        if (strtoupper($charset) != 'UTF-8')
         {
-            $from_name = convert_encoding($from_name, 'UTF-8', $mail_config['charset']);
-            $to_name = convert_encoding($to_name, 'UTF-8', $mail_config['charset']);
-            $title = convert_encoding($title, 'UTF-8', $mail_config['charset']);
-            $body = convert_encoding($body, 'UTF-8', $mail_config['charset']);
+            try
+            {
+                $from_name = $from_name === null ? null : convert_encoding($from_name, 'UTF-8', $charset);
+                $to_name = $to_name === null ? null : convert_encoding($to_name, 'UTF-8', $charset);
+                $title = convert_encoding($title, 'UTF-8', $charset);
+                $body = convert_encoding($body, 'UTF-8', $charset);
+            }
+            catch (ValueError $error)
+            {
+                return $error->getMessage();
+            }
         }
 
         if (defined('IN_SAE'))
@@ -183,7 +192,7 @@ class core_mail
         {
             try
             {
-                $zend_mail = new Zend_Mail($mail_config['charset']);
+                $zend_mail = new Zend_Mail($charset);
                 $zend_mail->setBodyHtml($body);
                 $zend_mail->setFrom(get_setting('from_email'), $from_name);
                 $zend_mail->addTo($address, $to_name);

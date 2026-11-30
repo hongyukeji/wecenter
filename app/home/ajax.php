@@ -173,7 +173,9 @@ class ajax extends AWS_CONTROLLER
 
 	public function invite_action()
 	{
-		if ($list = $this->model('question')->get_invite_question_list($this->user_id, intval($_GET['page']) * $this->per_page .', '. $this->per_page))
+		$list = $this->model('question')->get_invite_question_list($this->user_id, intval($_GET['page']) * $this->per_page .', '. $this->per_page) ?? array();
+
+		if ($list)
 		{
 			foreach($list as $key => $val)
 			{

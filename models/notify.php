@@ -188,7 +188,7 @@ class notify_class extends AWS_MODEL
 				$uids[] = intval($val['data']['from_uid']);
 			}
 
-			if ($read_status == 0 AND count($unread_extends[$val['model_type']][$val['source_id']]) AND $this->notify_action_details[$val['action_type']]['combine'] == 1)
+			if ($read_status == 0 AND $this->notify_action_details[$val['action_type']]['combine'] == 1 AND !empty($unread_extends[$val['model_type']][$val['source_id']]))
 			{
 				$notify_list[$key]['extends'] = $unread_extends[$val['model_type']][$val['source_id']];
 				$notify_list[$key]['extend_details'] = $action_ex_details[$val['source_id']];

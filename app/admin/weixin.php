@@ -428,8 +428,9 @@ class weixin extends AWS_ADMIN_CONTROLLER
         }
 
         TPL::assign('account_id', $account_id);
+        TPL::assign('accounts_list', $accounts_list);
 
-        $rule_list = $this->model('openid_weixin_third')->get_third_party_api_by_account_id($_GET['id']);
+        $rule_list = $this->model('openid_weixin_third')->get_third_party_api_by_account_id($account_id);
 
         TPL::assign('rule_list', $rule_list);
 

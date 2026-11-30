@@ -209,6 +209,13 @@ class main extends AWS_CONTROLLER
 				$answer_list = array();
 			}
 
+			if ($question_info['best_answer'] && intval($_GET['page']) < 2
+			    && !in_array($question_info['best_answer'], array_column($answer_list, 'answer_id')))
+			{
+				$best_answer = $this->model('answer')->get_answer_list_by_question_id($question_info['question_id'], 1, 'answer_id = ' . intval($question_info['best_answer']));
+				$answer_list = array_merge($best_answer, $answer_list);
+			}
+
 			$answer_ids = array();
 			$answer_uids = array();
 
@@ -221,11 +228,6 @@ class main extends AWS_CONTROLLER
 				{
 					$has_attach_answer_ids[] = $answer['answer_id'];
 				}
-			}
-
-			if (!in_array($question_info['best_answer'], $answer_ids) AND intval($_GET['page']) < 2)
-			{
-				$answer_list = array_merge($this->model('answer')->get_answer_list_by_question_id($question_info['question_id'], 1, 'answer_id = ' . $question_info['best_answer']), $answer_list);
 			}
 
 			if ($answer_ids)
