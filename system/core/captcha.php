@@ -64,6 +64,7 @@ class core_captcha
 		$this->captcha->generate();
 
 		HTTP::no_cache_header();
+		header('Content-Type: image/png');
 
 		readfile($this->captcha->getImgDir() . $this->captcha->getId() . $this->captcha->getSuffix());
 

@@ -88,7 +88,21 @@ class weixin extends AWS_CONTROLLER
 				{
 					if ($_GET['state'] == 'OAUTH')
 					{
-						HTTP::redirect('/m/weixin/authorization/?state=OAUTH&access_token=' . urlencode(base64_encode(serialize($access_token))) . '&redirect=' . urlencode($_GET['redirect']));
+						$random = openssl_random_pseudo_bytes(32, $strong);
+						if ($random === false OR !$strong)
+						{
+							H::redirect_msg('授权会话创建失败，请重新授权');
+							return;
+						}
+
+						$handoff_id = bin2hex($random);
+						AWS_APP::session()->WXAuthorizationHandoff = array(
+							'id' => $handoff_id,
+							'access_token' => $access_token,
+							'redirect' => $_GET['redirect'],
+							'expires_at' => time() + 300
+						);
+						HTTP::redirect('/m/weixin/authorization/?state=OAUTH&handoff=' . $handoff_id);
 					}
 					else
 					{
@@ -113,29 +127,43 @@ class weixin extends AWS_CONTROLLER
 
 		unset(AWS_APP::session()->WXConnect);
 
+		$state = isset($_GET['state']) && is_string($_GET['state']) ? $_GET['state'] : '';
+		$code = isset($_GET['code']) && is_string($_GET['code']) ? $_GET['code'] : '';
+
 		if (get_setting('weixin_account_role') != 'service')
 		{
 			H::redirect_msg(AWS_APP::lang()->_t('此功能只适用于通过微信认证的服务号'));
 		}
-		else if ($_GET['code'] OR $_GET['state'] == 'OAUTH')
+		else if ($code OR $state == 'OAUTH')
 		{
-			if ($_GET['state'] == 'OAUTH')
+			if ($state == 'OAUTH')
 			{
-				$access_token = unserialize(base64_decode($_GET['access_token']));
+				$session = AWS_APP::session();
+				$handoff = $session->WXAuthorizationHandoff;
+				$handoff_id = isset($_GET['handoff']) && is_string($_GET['handoff']) ? $_GET['handoff'] : '';
+				if (!is_array($handoff) OR $handoff['expires_at'] <= time() OR !hash_equals($handoff['id'], $handoff_id))
+				{
+					H::redirect_msg('授权会话无效或已过期，请重新授权');
+					return;
+				}
+
+				unset($session->WXAuthorizationHandoff);
+				$access_token = $handoff['access_token'];
+				$_GET['redirect'] = $handoff['redirect'];
 			}
 			else
 			{
-				$access_token = $this->model('openid_weixin_weixin')->get_sns_access_token_by_authorization_code($_GET['code']);
+				$access_token = $this->model('openid_weixin_weixin')->get_sns_access_token_by_authorization_code($code);
 			}
 
 			if ($access_token)
 			{
 				if ($access_token['errcode'])
 				{
-					H::redirect_msg('授权失败: Authorization ' . $access_token['errcode'] . ' ' . $access_token['errmsg'] . ', Code: ' . htmlspecialchars($_GET['code']));
+					H::redirect_msg('授权失败: Authorization ' . $access_token['errcode'] . ' ' . $access_token['errmsg'] . ', Code: ' . htmlspecialchars($code));
 				}
 
-				if ($_GET['state'] == 'OAUTH' OR $_GET['state'] == 'OAUTH_REDIRECT')
+				if ($state == 'OAUTH' OR $state == 'OAUTH_REDIRECT')
 				{
 					$access_user = $this->model('openid_weixin_weixin')->get_user_info_by_oauth_openid($access_token['access_token'], $access_token['openid']);
 				}
@@ -230,7 +258,7 @@ class weixin extends AWS_CONTROLLER
 			}
 			else
 			{
-				H::redirect_msg('远程服务器忙,请稍后再试, State: ' . htmlspecialchars($_GET['state']) . ', Code: ' . htmlspecialchars($_GET['code']));
+				H::redirect_msg('远程服务器忙,请稍后再试, State: ' . htmlspecialchars($state) . ', Code: ' . htmlspecialchars($code));
 			}
 		}
 		else

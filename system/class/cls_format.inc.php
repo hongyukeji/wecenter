@@ -74,14 +74,14 @@ class FORMAT
 		}
 	}
 
-	public static function parse_bbcode($text)
+	public static function parse_bbcode($text, $format_url = false)
 	{
 		if (!$text)
 		{
 			return false;
 		}
 
-		return self::parse_links(load_class('Services_BBCode')->parse($text));
+        return $format_url ? self::parse_links(load_class('Services_BBCode')->parse($text)) : load_class('Services_BBCode')->parse($text);
 	}
 
 	// 兼容旧版本
