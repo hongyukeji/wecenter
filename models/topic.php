@@ -520,10 +520,10 @@ class topic_class extends AWS_MODEL
 
 		if (! $follow_uids)
 		{
-			return $this->get_topic_list("topic_id NOT IN(" . implode($topic_focus_ids, ',') . ")", 'topic_id DESC', $limit);
+			return $this->get_topic_list("topic_id NOT IN(" . implode(',', $topic_focus_ids) . ")", 'topic_id DESC', $limit);
 		}
 
-		if ($topic_focus = $this->query_all("SELECT DISTINCT topic_id, uid FROM " . $this->get_table("topic_focus") . " WHERE uid IN(" . implode($follow_uids, ',') . ") AND topic_id NOT IN (" . implode($topic_focus_ids, ',') . ") ORDER BY focus_id DESC LIMIT " . $limit))
+		if ($topic_focus = $this->query_all("SELECT DISTINCT topic_id, uid FROM " . $this->get_table("topic_focus") . " WHERE uid IN(" . implode(',', $follow_uids) . ") AND topic_id NOT IN (" . implode(',', $topic_focus_ids) . ") ORDER BY focus_id DESC LIMIT " . $limit))
 		{
 			foreach ($topic_focus as $key => $val)
 			{
@@ -535,7 +535,7 @@ class topic_class extends AWS_MODEL
 		{
 			if ($topic_focus_ids)
 			{
-				return $this->get_topic_list("topic_id NOT IN (" . implode($topic_focus_ids, ',') . ")", 'topic_id DESC', $limit);
+				return $this->get_topic_list("topic_id NOT IN (" . implode(',', $topic_focus_ids) . ")", 'topic_id DESC', $limit);
 			}
 			else
 			{
@@ -545,11 +545,11 @@ class topic_class extends AWS_MODEL
 
 		if ($topic_focus_ids)
 		{
-			$topics = $this->fetch_all('topic', 'topic_id IN(' . implode($topic_ids, ',') . ') AND topic_id NOT IN(' . implode($topic_focus_ids, ',') . ')', 'topic_id DESC', $limit);
+			$topics = $this->fetch_all('topic', 'topic_id IN(' . implode(',', $topic_ids) . ') AND topic_id NOT IN(' . implode(',', $topic_focus_ids) . ')', 'topic_id DESC', $limit);
 		}
 		else
 		{
-			$topics = $this->fetch_all('topic', 'topic_id IN(' . implode($topic_ids, ',') . ')', 'topic_id DESC', $limit);
+			$topics = $this->fetch_all('topic', 'topic_id IN(' . implode(',', $topic_ids) . ')', 'topic_id DESC', $limit);
 		}
 
 		foreach ($topics as $key => $val)

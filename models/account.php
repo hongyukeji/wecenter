@@ -1015,10 +1015,10 @@ class account_class extends AWS_MODEL
 
         if (! $friend_uids)
         {
-            return $this->get_users_list('uid NOT IN (' . implode($follow_uids, ',') . ')', $limit, true);
+            return $this->get_users_list('uid NOT IN (' . implode(',', $follow_uids) . ')', $limit, true);
         }
 
-        if ($users_list = $this->get_users_list('uid IN(' . implode($friend_uids, ',') . ') AND uid NOT IN (' . implode($follow_uids, ',') . ')', $limit, true, true))
+        if ($users_list = $this->get_users_list('uid IN(' . implode(',', $friend_uids) . ') AND uid NOT IN (' . implode(',', $follow_uids) . ')', $limit, true, true))
         {
             foreach ($users_list as $key => $val)
             {
