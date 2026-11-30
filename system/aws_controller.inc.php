@@ -97,13 +97,13 @@ class AWS_CONTROLLER
 		if (HTTP::is_browser('ie', 8))
 		{
 			TPL::import_js(array(
-				'js/jquery.js',
+				'js/jquery-3.8.0.min.js',
 				'js/respond.js'
 			));
 		}
 		else
 		{
-			TPL::import_js('js/jquery.2.js');
+			TPL::import_js('js/jquery-3.8.0.min.js');
 		}
 
 		// 引入系统 JS 文件
@@ -346,11 +346,11 @@ class AWS_ADMIN_CONTROLLER extends AWS_CONTROLLER
 
 		if (HTTP::is_browser('ie', 8))
 		{
-			TPL::import_js('js/jquery.js');
+			TPL::import_js('js/jquery-3.8.0.min.js');
 		}
 		else
 		{
-			TPL::import_js('js/jquery.2.js');
+			TPL::import_js('js/jquery-3.8.0.min.js');
 		}
 
 		TPL::import_js(array(

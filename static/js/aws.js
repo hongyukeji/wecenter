@@ -77,7 +77,7 @@ var AWS =
 			$.post(url, params + '&_post_type=ajax', function (result)
 			{
 				_callback(result);
-			}, 'json').error(function (error)
+			}, 'json').fail(function (error)
 			{
 				_error(error);
 			});
@@ -87,7 +87,7 @@ var AWS =
 			$.get(url, function (result)
 			{
 				_callback(result);
-			}, 'json').error(function (error)
+			}, 'json').fail(function (error)
 			{
 				_error(error);
 			});

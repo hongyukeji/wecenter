@@ -46,7 +46,7 @@ class weixin extends AWS_CONTROLLER
 		));
 
 		TPL::import_js(array(
-			'js/jquery.2.js',
+			'js/jquery-3.8.0.min.js',
 			'js/jquery.form.js',
 			'mobile/js/framework.js',
 			'mobile/js/aws-mobile.js',
