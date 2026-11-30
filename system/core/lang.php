@@ -20,12 +20,12 @@ class core_lang
 	{
 		if (!defined('SYSTEM_LANG'))
 		{
-			return false;
+			return;
 		}
 
 		if (SYSTEM_LANG == '')
 		{
-			return false;
+			return;
 		}
 
 		$language_file = ROOT_PATH . 'language/' . SYSTEM_LANG . '.php';

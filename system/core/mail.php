@@ -76,7 +76,12 @@ class core_mail
                         $this->master_transport_error = $e->getMessage();
                     }
 
-                    if (!$this->slave_config['server'])
+                    $slave_server = $this->slave_config['server'] ?? '';
+                    $slave_uses_master_relay = $slave_server === $this->master_config['server']
+                        && (int) ($this->slave_config['port'] ?? 0) === (int) ($this->master_config['port'] ?? 0)
+                        && (bool) ($this->slave_config['ssl'] ?? false) === (bool) ($this->master_config['ssl'] ?? false);
+                    if (!$slave_server || ($slave_uses_master_relay
+                        && empty($this->slave_config['username']) && empty($this->slave_config['password'])))
                     {
                         $this->slave_config = $this->master_config;
                     }
@@ -156,6 +161,12 @@ class core_mail
             return $transport_error;
         }
 
+        $from_email = get_setting('from_email') ?: ($mail_config['username'] ?? '');
+        if (!$from_email)
+        {
+            return 'Mail sender address is not configured';
+        }
+
         $charset = trim($mail_config['charset'] ?? '') ?: 'UTF-8';
 
         if (strtoupper($charset) != 'UTF-8')
@@ -175,7 +186,7 @@ class core_mail
 
         if (defined('IN_SAE'))
         {
-            $this->sae_option['from'] = get_setting('from_email');
+            $this->sae_option['from'] = $from_email;
             $this->sae_option['to'] = $address;
             $this->sae_option['subject'] = $title;
             $this->sae_option['content_type'] = 'HTML';
@@ -194,7 +205,7 @@ class core_mail
             {
                 $zend_mail = new Zend_Mail($charset);
                 $zend_mail->setBodyHtml($body);
-                $zend_mail->setFrom(get_setting('from_email'), $from_name);
+                $zend_mail->setFrom($from_email, $from_name);
                 $zend_mail->addTo($address, $to_name);
                 $zend_mail->setSubject($title);
                 $zend_mail->send($transport);

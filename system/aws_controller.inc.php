@@ -334,7 +334,7 @@ class AWS_ADMIN_CONTROLLER extends AWS_CONTROLLER
 
 		if ($_GET['app'] != 'admin')
 		{
-			return false;
+			return;
 		}
 
 		TPL::import_clean();

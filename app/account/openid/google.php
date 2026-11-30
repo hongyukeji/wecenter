@@ -66,6 +66,12 @@ class openid_google extends AWS_CONTROLLER
 
         if ($_GET['code'])
         {
+            $return_url = oauth_state_consume('google', $_GET['state'] ?? null);
+            if ($return_url === false)
+            {
+                H::redirect_msg(AWS_APP::lang()->_t('授权失败，请重新登录'), '/account/login/');
+            }
+
             if ($_GET['code'] != $google_user_info['authorization_code'])
             {
                 $this->model('openid_google')->authorization_code = $_GET['code'];
@@ -124,23 +130,18 @@ class openid_google extends AWS_CONTROLLER
                     }
                     else
                     {
-                        if ($_GET['state'])
-                        {
-                            $state = base64_url_decode($_GET['state']);
-                        }
-
                         if (get_setting('ucenter_enabled') == 'Y')
                         {
                             $redirect_url = '/account/sync_login/';
 
-                            if ($state['return_url'])
+                            if ($return_url)
                             {
-                                $redirect_url .= 'url-' . base64_encode($state['return_url']);
+                                $redirect_url .= 'url-' . base64_encode($return_url);
                             }
                         }
-                        else if ($state['return_url'])
+                        else if ($return_url)
                         {
-                            $redirect_url = $state['return_url'];
+                            $redirect_url = $return_url;
                         }
                         else
                         {
@@ -195,7 +196,7 @@ class openid_google extends AWS_CONTROLLER
         }
         else
         {
-            $state = ($_GET['return_url']) ? base64_url_encode(array('return_url' => base64_decode($_GET['return_url']))) : null;
+            $state = oauth_state_issue('google', $_GET['return_url'] ?? null);
 
             HTTP::redirect($this->model('openid_google')->get_redirect_url('/account/openid/google/bind/', $state));
         }

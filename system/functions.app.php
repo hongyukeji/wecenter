@@ -288,6 +288,41 @@ function base64_url_decode($parm)
 	return json_decode(base64_decode(strtr($parm, '-_,', '+/=')), true);
 }
 
+function oauth_state_issue($provider, $encoded_return_url)
+{
+    $return_url = is_string($encoded_return_url) ? base64_decode($encoded_return_url, true) : false;
+    if (!$return_url || $return_url[0] !== '/' || str_starts_with($return_url, '//')
+        || str_contains($return_url, '\\') || preg_match('/[\x00-\x20\x7f]/', $return_url))
+    {
+        $return_url = '/';
+    }
+
+    $state = bin2hex(random_bytes(32));
+    $key = 'oauth_state_' . $provider;
+    AWS_APP::session()->$key = array(
+        'state' => $state,
+        'expires' => time() + 600,
+        'return_url' => $return_url
+    );
+
+    return $state;
+}
+
+function oauth_state_consume($provider, $supplied_state)
+{
+    $key = 'oauth_state_' . $provider;
+    $session = AWS_APP::session();
+    $record = $session->$key;
+    if (!$record || $record['expires'] < time() || !is_string($supplied_state)
+        || !hash_equals($record['state'], $supplied_state))
+    {
+        return false;
+    }
+
+    unset($session->$key);
+    return $record['return_url'];
+}
+
 function remove_assoc($from, $type, $id)
 {
 	if (!$from OR !$type OR !is_digits($id))

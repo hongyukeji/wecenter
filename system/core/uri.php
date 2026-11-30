@@ -40,7 +40,7 @@ class core_uri
 	{
 		if (!defined('G_INDEX_SCRIPT'))
 		{
-			return false;
+			return;
 		}
 
 		if (G_INDEX_SCRIPT == '')

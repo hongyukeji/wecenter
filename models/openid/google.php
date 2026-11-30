@@ -125,23 +125,23 @@ class openid_google_class extends AWS_MODEL
         if (!$this->access_token)
         {
             $this->error_msg = AWS_APP::lang()->_t('access token 为空');
+            return false;
         }
 
-        $result = curl_get_contents(self::OAUTH2_TOKEN_VALIDATION_URL . '?access_token=' . $this->access_token);
+        $query = http_build_query(array('access_token' => $this->access_token));
+        $response = curl_get_contents(self::OAUTH2_TOKEN_VALIDATION_URL . '?' . $query);
+        $token_info = is_string($response) ? json_decode($response, true) : null;
+        $client_id = get_setting('google_client_id');
+        $expires_in = (int) ($token_info['expires_in'] ?? 0);
 
-        if (!$result)
+        if (!$client_id || !empty($token_info['error']) || !empty($token_info['error_description'])
+            || ($token_info['audience'] ?? null) !== $client_id || $expires_in <= 0)
         {
-            $this->error_msg = AWS_APP::lang()->_t('验证 access token 时，与 Google 通信失败');
+            $this->error_msg = AWS_APP::lang()->_t('验证 access token 失败');
+            return false;
         }
 
-        $result = json_decode($result, true);
-
-        if ($result['error_description'])
-        {
-            $this->error_msg = AWS_APP::lang()->_t('验证 access token 失败，错误为：%s', $result['error_description']);
-        }
-
-        $this->expires_time = time() + intval($result['expires_in']);
+        $this->expires_time = time() + $expires_in;
 
         return true;
     }

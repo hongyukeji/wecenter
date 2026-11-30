@@ -209,7 +209,7 @@ if (! function_exists('iconv'))
 	 * @param  string
 	 * @return string
 	 */
-	function iconv($from_encoding = 'GBK', $target_encoding = 'UTF-8', $string)
+	function iconv($from_encoding, $target_encoding, $string)
 	{
 		return convert_encoding($string, $from_encoding, $target_encoding);
 	}

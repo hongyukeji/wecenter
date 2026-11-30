@@ -74,8 +74,6 @@ class core_cache
 		$this->cache_factory = Zend_Cache::factory($this->frontendName, $this->backendName, $this->frontendOptions, $this->backendOptions);
 
 		AWS_APP::debug_log('cache', null, 'Backend: ' . $this->backendName);
-
-		return true;
 	}
 
 	/**

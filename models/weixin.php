@@ -1102,19 +1102,14 @@ class weixin_class extends AWS_MODEL
     {
         $tmp_signature = $this->generate_signature($mp_token, $timestamp, $nonce);
 
-        if (!$tmp_signature OR $tmp_signature != $signature)
-        {
-            return false;
-        }
-
-        return true;
+        return $tmp_signature !== false && is_string($signature) && hash_equals($tmp_signature, $signature);
     }
 
     public function generate_signature($token, $timestamp, $nonce)
     {
-        $token = trim($token);
-
-        if (!$token OR !$timestamp OR !$nonce)
+        if (!is_string($token) || (!is_string($timestamp) && !is_int($timestamp))
+            || (!is_string($nonce) && !is_int($nonce))
+            || ($token = trim($token)) === '' || (string) $timestamp === '' || (string) $nonce === '')
         {
             return false;
         }
