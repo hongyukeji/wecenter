@@ -47,6 +47,12 @@ class ajax extends AWS_CONTROLLER
 
     public function attach_upload_action()
     {
+        if (!filter_var(ini_get('file_uploads'), FILTER_VALIDATE_BOOLEAN))
+        {
+            http_response_code(403);
+            return;
+        }
+
         if (get_setting('upload_enable') != 'Y' OR !$_GET['id'])
         {
             die;
