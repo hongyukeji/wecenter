@@ -54,15 +54,14 @@ class AWS_APP
 	{
 		self::init();
 
-		load_class('core_uri')->set_rewrite();
-
-		// 传入应用目录, 返回控制器对象
-		$handle_controller = self::create_controller(load_class('core_uri')->controller, load_class('core_uri')->app_dir);
-		
-		$action_method = load_class('core_uri')->action . '_action';
+        $route = load_class('core_uri');
+        $route->set_rewrite();
+        $handle_controller = self::create_controller($route->controller, $route->app_dir);
+        $action_method = $route->action . '_action';
 
 		// 判断
-		if (! is_object($handle_controller) OR ! method_exists($handle_controller, $action_method))
+		if (!is_object($handle_controller) || !method_exists($handle_controller, $action_method)
+            || !is_callable(array($handle_controller, $action_method)))
 		{
 			HTTP::error_404();
 		}
@@ -226,9 +225,9 @@ class AWS_APP
 	 * @access	public
 	 * @param	object
 	 */
-	public static function exception_handle(Exception $exception)
+	public static function exception_handle(Throwable $exception)
     {
-		$exception_message = "Application error\n------\nMessage: " . $exception->getMessage() . "\n------\nBuild: " . G_VERSION . " " . G_VERSION_BUILD . "\nPHP Version: " . PHP_VERSION . "\nUser Agent: " . $_SERVER['HTTP_USER_AGENT'] . "\n------\n" . $exception->__toString();
+		$exception_message = "Application error\n------\nMessage: " . $exception->getMessage() . "\n------\nBuild: " . G_VERSION . " " . G_VERSION_BUILD . "\nPHP Version: " . PHP_VERSION . "\nUser Agent: " . ($_SERVER['HTTP_USER_AGENT'] ?? '') . "\n------\n" . $exception->__toString();
 
         show_error($exception_message, $exception->getMessage());
     }

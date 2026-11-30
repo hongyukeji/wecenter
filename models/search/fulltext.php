@@ -195,9 +195,10 @@ class search_fulltext_class extends AWS_MODEL
 
 		$string = convert_encoding($string, 'UTF-8', 'UTF-16');
 
-		for ($i = 0; $i < strlen($string); $i++, $i++)
+		$output = '';
+		for ($i = 0, $length = strlen($string); $i + 1 < $length; $i += 2)
     	{
-    		$code = ord($string{$i}) * 256 + ord($string{$i + 1});
+    		$code = ord($string[$i]) * 256 + ord($string[$i + 1]);
 
     		if ($code == 32)
     		{

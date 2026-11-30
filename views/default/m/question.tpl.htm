@@ -19,7 +19,7 @@
 					<?php } ?>
 				<?php } ?>
 				<?php if ($this->user_id AND !$this->question_info['lock']) { ?>
-					<a class="icon icon-inverse aw-add-topic-box"><i class="icon icon-edit"></i> <?php if (!count($this->question_topics) > 0) { ?><?php _e('添加话题'); ?><?php } ?></a>
+					<a class="icon icon-inverse aw-add-topic-box"><i class="icon icon-edit"></i> <?php if (!count((array) $this->question_topics) > 0) { ?><?php _e('添加话题'); ?><?php } ?></a>
 				<?php } ?>
 			</div>
 		</div>

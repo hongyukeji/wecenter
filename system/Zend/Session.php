@@ -270,14 +270,7 @@ class Zend_Session extends Zend_Session_Abstract
             return;
         }
 
-        $result = session_set_save_handler(
-            array(&$saveHandler, 'open'),
-            array(&$saveHandler, 'close'),
-            array(&$saveHandler, 'read'),
-            array(&$saveHandler, 'write'),
-            array(&$saveHandler, 'destroy'),
-            array(&$saveHandler, 'gc')
-            );
+        $result = session_set_save_handler($saveHandler);
 
         if (!$result) {
             throw new Zend_Session_Exception('Unable to set session handler');
@@ -479,10 +472,12 @@ class Zend_Session extends Zend_Session_Abstract
                 set_error_handler(array('Zend_Session_Exception', 'handleSessionStartError'), $errorLevel);
             }
 
-            $startedCleanly = session_start();
-
-            if (self::$_throwStartupExceptions) {
-                restore_error_handler();
+            try {
+                $startedCleanly = session_start();
+            } finally {
+                if (self::$_throwStartupExceptions) {
+                    restore_error_handler();
+                }
             }
 
             if (!$startedCleanly || Zend_Session_Exception::$sessionStartError != null) {
@@ -528,16 +523,7 @@ class Zend_Session extends Zend_Session_Abstract
             }
         }
 
-        $hashBitsPerChar = ini_get('session.hash_bits_per_character');
-        if (!$hashBitsPerChar) {
-            $hashBitsPerChar = 5; // the default value
-        }
-        switch($hashBitsPerChar) {
-            case 4: $pattern = '^[0-9a-f]*$'; break;
-            case 5: $pattern = '^[0-9a-v]*$'; break;
-            case 6: $pattern = '^[0-9a-zA-Z-,]*$'; break;
-        }
-        return preg_match('#'.$pattern.'#', $id);
+        return preg_match('/\A[A-Za-z0-9,-]{1,256}\z/', $id) === 1;
     }
 
 

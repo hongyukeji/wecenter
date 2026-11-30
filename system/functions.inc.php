@@ -568,7 +568,11 @@ EOF;
 
 function show_error($exception_message, $error_message = '')
 {
-	@ob_end_clean();
+	if (ob_get_level() > 0)
+	{
+		ob_end_clean();
+	}
+	http_response_code(500);
 
 	if (get_setting('report_diagnostics') == 'Y' AND class_exists('AWS_APP', false))
 	{

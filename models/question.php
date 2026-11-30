@@ -625,6 +625,9 @@ class question_class extends AWS_MODEL
 			return $question_related_list;
 		}
 
+		$question_related = array();
+		$question_related_list = array();
+
 		if ($question_keywords = $this->model('system')->analysis_keyword($question_content))
 		{
 			if (sizeof($question_keywords) <= 1)

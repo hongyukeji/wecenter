@@ -13,20 +13,13 @@
 */
 
 define('IN_ANWSION', TRUE);
-define('ENVIRONMENT_PHP_VERSION', '5.2.2');
+define('ENVIRONMENT_PHP_VERSION', '8.3.0');
 //define('SYSTEM_LANG', 'en_US');
 
-if (substr(PHP_VERSION, -4) == 'hhvm')
+if (PHP_VERSION_ID < 80300)
 {
-	die('Error: HongYu not support HHVM currently');
-}
-else if (version_compare(PHP_VERSION, ENVIRONMENT_PHP_VERSION, '<'))
-{
-	die('Error: HongYu require PHP version ' . ENVIRONMENT_PHP_VERSION . ' or newer');
-}
-else if (version_compare(PHP_VERSION, '6.0', '>='))
-{
-	die('Error: HongYu not support PHP version 6 currently');
+    http_response_code(503);
+    exit('HongYu requires PHP ' . ENVIRONMENT_PHP_VERSION . ' or newer.');
 }
 
 define('START_TIME', microtime(TRUE));
@@ -59,14 +52,7 @@ if (defined('IN_SAE'))
 }
 else
 {
-	if (version_compare(PHP_VERSION, '5.4', '>='))
-	{
-		error_reporting(E_ALL & ~E_NOTICE & ~E_STRICT & ~E_WARNING);
-	}
-	else
-	{
-		error_reporting(E_ALL & ~E_NOTICE & ~E_STRICT);
-	}
+	error_reporting(E_ALL & ~E_NOTICE & ~E_WARNING & ~E_DEPRECATED);
 
 	define('TEMP_PATH', dirname(dirname(__FILE__)) . '/tmp/');
 }
@@ -76,25 +62,6 @@ if (file_exists(AWS_PATH . 'enterprise.php'))
 	require_once(AWS_PATH . 'enterprise.php');
 }
 
-if (function_exists('get_magic_quotes_gpc'))
-{
-	if (@get_magic_quotes_gpc()) // GPC 进行反向处理
-	{
-		if (! function_exists('stripslashes_gpc'))
-		{
-			function stripslashes_gpc(&$value)
-			{
-				$value = stripslashes($value);
-			}
-		}
-
-		array_walk_recursive($_GET, 'stripslashes_gpc');
-		array_walk_recursive($_POST, 'stripslashes_gpc');
-		array_walk_recursive($_COOKIE, 'stripslashes_gpc');
-		array_walk_recursive($_REQUEST, 'stripslashes_gpc');
-	}
-}
-
 require_once(ROOT_PATH . 'version.php');
 require_once(AWS_PATH . 'functions.inc.php');
 
@@ -102,25 +69,6 @@ array_walk_recursive($_GET, 'remove_invisible_characters');
 array_walk_recursive($_POST, 'remove_invisible_characters');
 array_walk_recursive($_COOKIE, 'remove_invisible_characters');
 array_walk_recursive($_REQUEST, 'remove_invisible_characters');
-
-if (@ini_get('register_globals'))
-{
-	if ($_REQUEST)
-	{
-		foreach ($_REQUEST AS $name => $value)
-		{
-			unset($$name);
-		}
-	}
-
-	if ($_COOKIE)
-	{
-		foreach ($_COOKIE AS $name => $value)
-		{
-			unset($$name);
-		}
-	}
-}
 
 require_once(AWS_PATH . 'functions.app.php');
 
