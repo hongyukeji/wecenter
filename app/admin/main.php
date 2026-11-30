@@ -64,7 +64,12 @@ class main extends AWS_ADMIN_CONTROLLER
         }
         else if (AWS_APP::session()->admin_login)
         {
-            HTTP::redirect('/admin/');
+            $admin_info = AWS_APP::crypt()->decodeArray(AWS_APP::session()->admin_login, null, 'admin-login');
+
+            if (!empty($admin_info['uid']) && (int) $admin_info['uid'] === (int) $this->user_id)
+            {
+                HTTP::redirect('/admin/');
+            }
         }
 
         TPL::import_css('admin/css/login.css');

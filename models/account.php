@@ -39,7 +39,7 @@ class account_class extends AWS_MODEL
     public function check_username($user_name)
     {
     	$user_name = trim($user_name);
-    	
+
         return $this->fetch_one('users', 'uid', "user_name = '" . $this->quote($user_name) . "' OR url_token = '" . $this->quote($user_name) . "'");
     }
 
@@ -122,7 +122,8 @@ class account_class extends AWS_MODEL
             return false;
         }
 
-        if (H::valid_email($user_name))
+        $user_info = false;
+        if (is_string($user_name) && str_contains($user_name, '@'))
         {
             $user_info = $this->get_user_info_by_email($user_name);
         }
@@ -160,7 +161,8 @@ class account_class extends AWS_MODEL
             return false;
         }
 
-        if (H::valid_email($user_name))
+        $user_info = false;
+        if (is_string($user_name) && str_contains($user_name, '@'))
         {
             $user_info = $this->get_user_info_by_email($user_name);
         }
@@ -173,7 +175,7 @@ class account_class extends AWS_MODEL
             }
         }
 
-        if ( $password_md5 != $user_info['password'])
+        if (!is_string($password_md5) || !hash_equals($user_info['password'], $password_md5))
         {
             return false;
         }
@@ -233,14 +235,14 @@ class account_class extends AWS_MODEL
      */
     public function get_user_info_by_email($email, $cache_result = true)
     {
-        if (!H::valid_email($email))
+        if (!is_string($email) || $email === '')
         {
             return false;
         }
 
         if ($uid = $this->fetch_one('users', 'uid', "email = '" . $this->quote($email) . "'"))
         {
-            return $this->get_user_info_by_uid($uid, $attrb, $cache_result);
+            return $this->get_user_info_by_uid($uid, false, $cache_result);
         }
     }
 

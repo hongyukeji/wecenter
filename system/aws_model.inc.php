@@ -201,7 +201,7 @@ class AWS_MODEL
 		try {
 			$rows_affected = $this->db()->insert($this->get_table($table), $data);
 		} catch (Exception $e) {
-			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage(), $e->getMessage());
+			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage());
 		}
 
 		if (AWS_APP::config()->get('system')->debug)
@@ -251,7 +251,7 @@ class AWS_MODEL
 		try {
 			$rows_affected = $this->db()->update($this->get_table($table), $data, $where);
 		} catch (Exception $e) {
-			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage(), $e->getMessage());
+			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage());
 		}
 
 		if (AWS_APP::config()->get('system')->debug)
@@ -331,7 +331,7 @@ class AWS_MODEL
 		try {
 			$rows_affected = $this->db()->delete($this->get_table($table), $where);
 		} catch (Exception $e) {
-			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage(), $e->getMessage());
+			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage());
 		}
 
 		if (AWS_APP::config()->get('system')->debug)
@@ -424,7 +424,7 @@ class AWS_MODEL
 		try {
 			$result = $this->db()->fetchAll($select);
 		} catch (Exception $e) {
-			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage(), $e->getMessage());
+			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage());
 		}
 
 		if (AWS_APP::config()->get('system')->debug)
@@ -478,7 +478,7 @@ class AWS_MODEL
 		try {
 			$result = $this->db()->query($sql);
 		} catch (Exception $e) {
-			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage(), $e->getMessage());
+			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage());
 		}
 
 		if (AWS_APP::config()->get('system')->debug)
@@ -520,7 +520,7 @@ class AWS_MODEL
 		try {
 			$result = $this->db()->fetchRow($sql);
 		} catch (Exception $e) {
-			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage(), $e->getMessage());
+			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage());
 		}
 
 		if (AWS_APP::config()->get('system')->debug)
@@ -580,7 +580,7 @@ class AWS_MODEL
 		try {
 			$result = $this->db()->fetchAll($sql);
 		} catch (Exception $e) {
-			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage(), $e->getMessage());
+			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage());
 		}
 
 		if (AWS_APP::config()->get('system')->debug)
@@ -616,9 +616,10 @@ class AWS_MODEL
 	 * @param	string
 	 * @param	integer
 	 * @param	integer
+	 * @param	boolean
 	 * @return	array
 	 */
-	public function fetch_page($table, $where = null, $order = null, $page = null, $limit = 10)
+	public function fetch_page($table, $where = null, $order = null, $page = null, $limit = 10, $rows_cache = false)
 	{
 		$this->slave();
 
@@ -671,7 +672,7 @@ class AWS_MODEL
 			$result = $this->db()->fetchAll($select);
 		} catch (Exception $e) {
 
-			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage(), $e->getMessage());
+			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage());
 		}
 
 		if (AWS_APP::config()->get('system')->debug)
@@ -679,8 +680,20 @@ class AWS_MODEL
 			AWS_APP::debug_log('database', (microtime(TRUE) - $start_time), $sql);
 		}
 
+        $cacheTtl = $rows_cache ? (int) get_setting('cache_level_high') : 0;
+        if ($cacheTtl > 0) {
+            $cacheKey = 'db_rows_cache_' . hash('sha256', serialize(array($table, $where)));
+            $db_found_rows = AWS_APP::cache()->get($cacheKey);
+            if ($db_found_rows === false || $db_found_rows === null) {
+                $db_found_rows = $this->count($table, $where);
+                AWS_APP::cache()->set($cacheKey, $db_found_rows, $cacheTtl);
+            }
+        } else {
+            $db_found_rows = $this->count($table, $where);
+        }
+
 		// Found rows
-		$this->_found_rows = $this->count($table, $where);
+		$this->_found_rows = $db_found_rows;
 
 		return $result;
 	}
@@ -737,7 +750,7 @@ class AWS_MODEL
 		try {
 			$result = $this->db()->fetchRow($select);
 		} catch (Exception $e) {
-			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage(), $e->getMessage());
+			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage());
 		}
 
 		if (AWS_APP::config()->get('system')->debug)
@@ -802,7 +815,7 @@ class AWS_MODEL
 		try {
 			$result = $this->db()->fetchOne($select);
 		} catch (Exception $e) {
-			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage(), $e->getMessage());
+			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage());
 		}
 
 		if (AWS_APP::config()->get('system')->debug)
@@ -844,7 +857,7 @@ class AWS_MODEL
 		try {
 			$result = $this->db()->fetchRow($select);
 		} catch (Exception $e) {
-			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage(), $e->getMessage());
+			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage());
 		}
 
 		if (AWS_APP::config()->get('system')->debug)
@@ -887,7 +900,7 @@ class AWS_MODEL
 		try {
 			$result = $this->db()->fetchRow($select);
 		} catch (Exception $e) {
-			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage(), $e->getMessage());
+			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage());
 		}
 
 		if (AWS_APP::config()->get('system')->debug)
@@ -932,7 +945,7 @@ class AWS_MODEL
 		try {
 			$result = $this->db()->fetchRow($select);
 		} catch (Exception $e) {
-			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage(), $e->getMessage());
+			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage());
 		}
 
 		if (AWS_APP::config()->get('system')->debug)
@@ -975,7 +988,7 @@ class AWS_MODEL
 		try {
 			$result = $this->db()->fetchRow($select);
 		} catch (Exception $e) {
-			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage(), $e->getMessage());
+			show_error("Database error\n------\n\nSQL: {$sql}\n\nError Message: " . $e->getMessage());
 		}
 
 		if (AWS_APP::config()->get('system')->debug)

@@ -27,7 +27,7 @@ class Services_Weixin_WXBizMsgCrypt
 	 * @param $encodingAesKey string 公众平台上，开发者设置的EncodingAESKey
 	 * @param $appId string 公众平台的appId
 	 */
-	public function Services_Weixin_WXBizMsgCrypt($token, $encodingAesKey, $appId)
+	public function __construct($token, $encodingAesKey, $appId)
 	{
 		$this->token = $token;
 		$this->encodingAesKey = $encodingAesKey;
@@ -98,7 +98,7 @@ class Services_Weixin_WXBizMsgCrypt
 	 *
 	 * @return int 成功0，失败返回对应的错误码
 	 */
-	public function decryptMsg($msgSignature, $timestamp = null, $nonce, $postData, &$msg, &$appid)
+	public function decryptMsg($msgSignature, $timestamp, $nonce, $postData, &$msg, &$appid)
 	{
 		if (strlen($this->encodingAesKey) != 43) {
 			return Services_Weixin_ErrorCode::$IllegalAesKey;
@@ -132,11 +132,11 @@ class Services_Weixin_WXBizMsgCrypt
 		}
 
 		$signature = $array[1];
-		if ($signature != $msgSignature) {
+		if (!is_string($msgSignature) || !hash_equals($signature, $msgSignature)) {
 			return Services_Weixin_ErrorCode::$ValidateSignatureError;
 		}
 
-		$result = $pc->decrypt($encrypt, $this->appId);
+		$result = $pc->decrypt($encrypt, $this->appId ?? '');
 		if ($result[0] != 0) {
 			return $result[0];
 		}

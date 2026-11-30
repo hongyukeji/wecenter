@@ -20,18 +20,23 @@ class Services_Weixin_XMLParse
 	 */
 	public function extract($xmltext)
 	{
-		try {
-			$xml = new DOMDocument();
-			$xml->loadXML($xmltext);
-			$array_e = $xml->getElementsByTagName('Encrypt');
-			$array_a = $xml->getElementsByTagName('ToUserName');
-			$encrypt = $array_e->item(0)->nodeValue;
-			$tousername = $array_a->item(0)->nodeValue;
-			return array(0, $encrypt, $tousername);
-		} catch (Exception $e) {
-			//print $e . "\n";
-			return array(Services_Weixin_ErrorCode::$ParseXmlError, null, null);
-		}
+        $failure = array(Services_Weixin_ErrorCode::$ParseXmlError, null, null);
+        if (!is_string($xmltext) || $xmltext === '') {
+            return $failure;
+        }
+
+        $xml = new DOMDocument();
+        if (!@$xml->loadXML($xmltext, LIBXML_NONET) || $xml->doctype || $xml->documentElement?->tagName !== 'xml') {
+            return $failure;
+        }
+
+        $encrypt = $xml->getElementsByTagName('Encrypt')->item(0);
+        if (!$encrypt || $encrypt->nodeValue === '') {
+            return $failure;
+        }
+
+        $recipient = $xml->getElementsByTagName('ToUserName')->item(0);
+        return array(Services_Weixin_ErrorCode::$OK, $encrypt->nodeValue, $recipient?->nodeValue);
 	}
 
 	/**

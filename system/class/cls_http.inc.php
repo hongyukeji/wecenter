@@ -104,100 +104,37 @@ class HTTP
 		}
 	}
 
-	static function download_filename_header($filename)
-	{
-		if (preg_match('~&#([0-9]+);~', $filename))
-		{
-			$filename_conv = @iconv('utf-8', 'UTF-8//IGNORE', $filename);
+    static function download_filename_header($filename)
+    {
+        $filename = html_entity_decode($filename, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $filename = basename(str_replace('\\', '/', $filename));
+        $filename = preg_replace('/[\x00-\x1F\x7F]/', '', $filename);
+        if ($filename === '') {
+            $filename = 'download';
+        }
 
-			if ($filename_conv !== false)
-			{
-				$filename = $filename_conv;
-			}
+        $fallback = preg_replace('/[^a-zA-Z0-9._ -]/', '_', $filename);
+        return 'filename="' . $fallback . '"; filename*=UTF-8\'\'' . rawurlencode($filename);
+    }
 
-			$filename = preg_replace(
-				'~&#([0-9]+);~e',
-				"convert_int_to_utf8('\\1')",
-				$filename
-			);
-		}
+    static function force_download_header($filename, $filesize = null, $modifytime = null)
+    {
+        if (ob_get_level() > 0) {
+            ob_end_clean();
+        }
 
-		$filename_charset = 'utf-8';
-
-		$filename = preg_replace('#[\r\n]#', '', $filename);
-
-		// Opera and IE have not a clue about this, mozilla puts on incorrect extensions.
-		if (self::is_browser('mozilla'))
-		{
-			$filename = "filename*=" . $filename_charset . "''" . rawurlencode($filename);
-			//$filename = "filename==?'utf-8'?B?" . base64_encode($filename) . "?=";
-		}
-		else
-		{
-			// other browsers seem to want names in UTF-8
-			if ($filename_charset != 'utf-8' AND function_exists('iconv'))
-			{
-				$filename_conv = iconv($filename_charset, 'UTF-8//IGNORE', $filename);
-
-				if ($filename_conv !== false)
-				{
-					$filename = $filename_conv;
-				}
-			}
-
-			if (self::is_browser('opera') OR self::is_browser('konqueror') OR self::is_browser('safari'))
-			{
-				// Opera / Konqueror does not support encoded file names
-				$filename = 'filename="' . str_replace('"', '', $filename) . '"';
-			}
-			else if (self::is_browser('ie'))
-			{
-				$filename = 'filename="' . str_replace('+', ' ', urlencode($filename)) . '"';
-			}
-			else
-			{
-				// encode the filename to stay within spec
-				$filename = 'filename="' . rawurlencode($filename) . '"';
-			}
-		}
-
-		return $filename;
-	}
-
-	static function force_download_header($filename, $filesize = 0, $modifytime = 0)
-	{
-		$range = 0;
-
-		if ($_SERVER['HTTP_RANGE'])
-		{
-			list($range) = explode('-',(str_replace('bytes=', '', $_SERVER['HTTP_RANGE'])));
-		}
-
-		ob_end_clean();
-
-		header("Cache-Control: no-cache, must-revalidate");
-		header("Pragma: no-cache");
-		header('Date: ' . gmdate('D, d M Y H:i:s', $modifytime) . ' GMT');
-		header('Content-Disposition: attachment; ' . self::download_filename_header($filename));
-		header("Content-Type: application/octet-stream");	// has bug with IE
-		//header('HTTP/1.1 206 Partial Content');
-		header('Accept-Ranges: bytes');
-
-		if ($filesize)
-		{
-			if ($_SERVER['HTTP_RANGE'])
-			{
-				$rangesize = ($filesize - $range) > 0 ?  ($filesize - $range) : 0;
-
-				header('Content-Length: ' . $rangesize);
-				header('Content-Range: bytes ' . $range . '-' . ($filesize - 1) . '/' . ($filesize));
-			}
-			else
-			{
-				header('Content-Length: ' . $filesize);
-			}
-		}
-	}
+        header('Cache-Control: no-cache, must-revalidate');
+        header('Pragma: no-cache');
+        header('Content-Disposition: attachment; ' . self::download_filename_header($filename));
+        header('Content-Type: application/octet-stream');
+        header('Accept-Ranges: none');
+        if ($filesize !== null) {
+            header('Content-Length: ' . $filesize);
+        }
+        if ($modifytime) {
+            header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $modifytime) . ' GMT');
+        }
+    }
 
 	/**
 	 * Browser detection system - returns whether or not the visiting browser is the one specified
@@ -360,80 +297,54 @@ class HTTP
 		return 0;
 	}
 
-	public static function request($url, $method, $post_fields = null, $time_out = 15, $header = null, $cookie = null)
-	{
-		if (!function_exists('curl_init'))
-		{
-			throw new Zend_Exception('CURL not support');
-		}
+    public static function request($url, $method, $post_fields = null, $time_out = 15, $header = null, $cookie = null)
+    {
+        $scheme = strtolower(parse_url($url, PHP_URL_SCHEME) ?? '');
+        if (!in_array($scheme, array('http', 'https'), true)) {
+            return false;
+        }
 
-		$curl = curl_init();
+        $method = strtoupper($method);
+        if (!in_array($method, array('GET', 'POST', 'DELETE', 'PUT', 'PATCH'), true)) {
+            return false;
+        }
 
-		curl_setopt($curl, CURLOPT_CONNECTTIMEOUT, 10);
-		curl_setopt($curl, CURLOPT_TIMEOUT, $time_out);
-		curl_setopt($curl, CURLOPT_RETURNTRANSFER, TRUE);
-		curl_setopt($curl, CURLOPT_HEADER, FALSE);
-		curl_setopt($curl, CURLOPT_FOLLOWLOCATION, TRUE);
+        if (in_array($method, array('GET', 'DELETE'), true) && $post_fields) {
+            $query = is_array($post_fields) ? http_build_query($post_fields) : $post_fields;
+            $url .= (str_contains($url, '?') ? '&' : '?') . $query;
+            $post_fields = null;
+        }
 
-		if (defined('WECENTER_CURL_USERAGENT'))
-		{
-			curl_setopt($curl, CURLOPT_USERAGENT, WECENTER_CURL_USERAGENT);
-		}
-		else
-		{
-			curl_setopt($curl, CURLOPT_USERAGENT, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_4) AppleWebKit/600.7.12 (KHTML, like Gecko) Version/8.0.7 Safari/600.7.12');
-		}
+        $headers = array();
+        foreach ((array) $header as $name => $value) {
+            $headers[] = is_int($name) ? $value : $name . ': ' . $value;
+        }
+        $headers[] = 'API-RemoteIP: ' . fetch_ip();
 
-		switch ($method)
-		{
-			case 'POST' :
-				curl_setopt($curl, CURLOPT_POST, TRUE);
+        $timeout = max(1, (int) $time_out);
+        $curl = curl_init($url);
+        curl_setopt_array($curl, array(
+            CURLOPT_CONNECTTIMEOUT => min(10, $timeout),
+            CURLOPT_TIMEOUT => $timeout,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_PROTOCOLS_STR => 'http,https',
+            CURLOPT_REDIR_PROTOCOLS_STR => $scheme === 'https' ? 'https' : 'http,https',
+            CURLOPT_FOLLOWLOCATION => $method === 'GET' && !$header && !$cookie,
+            CURLOPT_MAXREDIRS => 5,
+            CURLOPT_CUSTOMREQUEST => $method,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_USERAGENT => defined('WECENTER_CURL_USERAGENT') ? WECENTER_CURL_USERAGENT : 'HongYu/' . G_VERSION,
+        ));
 
-				if ($post_fields)
-				{
-					curl_setopt($curl, CURLOPT_POSTFIELDS, $post_fields);
-				}
-			break;
+        if ($method === 'POST' || $post_fields !== null) {
+            curl_setopt($curl, CURLOPT_POSTFIELDS, $post_fields ?? '');
+        }
+        if (is_array($cookie) && $cookie) {
+            curl_setopt($curl, CURLOPT_COOKIE, http_build_query($cookie, '', '; '));
+        }
 
-			case 'DELETE' :
-				curl_setopt($curl, CURLOPT_CUSTOMREQUEST, 'DELETE');
-
-				if ($post_fields)
-				{
-					$url = "{$url}?{$post_fields}";
-				}
-			break;
-		}
-
-		curl_setopt($curl, CURLOPT_URL, $url);
-		curl_setopt($curl, CURLINFO_HEADER_OUT, TRUE);
-
-		if (isset($header) AND !is_array($header))
-		{
-			unset($header);
-		}
-
-		$header[] = 'API-RemoteIP: ' . fetch_ip();
-
-		curl_setopt($curl, CURLOPT_HTTPHEADER, $header);
-
-		if (substr($url, 0, 8) == 'https://')
-		{
-			curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, FALSE);
-			curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, FALSE);
-
-			curl_setopt($curl, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1);
-		}
-
-		if ($cookie AND is_array($cookie))
-		{
-			curl_setopt($curl, CURLOPT_COOKIE, urldecode(http_build_query($cookie, '', '; ')));
-		}
-
-		$response = curl_exec($curl);
-
-		curl_close($curl);
-
-		return $response;
-	}
+        return curl_exec($curl);
+    }
 }

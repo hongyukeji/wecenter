@@ -28,3 +28,35 @@ check_runtime($fulltext->encode_search_code('A 中') === 'A 20013', 'mixed Latin
 
 $registry = new Zend_Registry(array('present' => null));
 check_runtime($registry->offsetExists('present') && !$registry->offsetExists('missing'), 'registry retains null-valued keys');
+
+$crypt = new core_crypt();
+$fixtureKey = 'local synthetic authentication fixture';
+$payload = array('uid' => 1, 'user_name' => 'sample');
+$token = $crypt->encode(json_encode($payload, JSON_THROW_ON_ERROR), $fixtureKey, 'user-login');
+check_runtime($crypt->decodeArray($token, $fixtureKey, 'user-login') === $payload, 'authenticated login token round trip');
+check_runtime($crypt->decodeArray($token, $fixtureKey, 'admin-login') === false, 'login token is scoped to its purpose');
+$modified = substr($token, 0, -1) . (substr($token, -1) === '0' ? '1' : '0');
+check_runtime($crypt->decodeArray($modified, $fixtureKey, 'user-login') === false, 'modified token rejected');
+
+$_SERVER['SCRIPT_NAME'] = '/forum/index.php';
+$_SERVER['REQUEST_URI'] = '/forum/?/article/1';
+check_runtime(base64_decode(base64_current_path()) === '/?/article/1', 'login return path retains content route inside subdirectory');
+check_runtime(str_contains(HTTP::download_filename_header('资料.txt'), rawurlencode('资料.txt')), 'Unicode download filename');
+
+$upload = new core_upload;
+$upload->allowed_types = '*';
+$upload->file_ext = '.php';
+check_runtime(!$upload->is_allowed_filetype(), 'script extension rejected even with wildcard upload setting');
+
+$encodedWeChatKey = rtrim(base64_encode(str_repeat('a', 32)), '=');
+$wechat = new Services_Weixin_WXBizMsgCrypt('local-synthetic-token', $encodedWeChatKey, 'wx-fixture');
+$plaintext = '<xml><Content><![CDATA[本机测试]]></Content></xml>';
+$encrypted = '';
+$message = '';
+$appId = '';
+check_runtime($wechat->encryptMsg($plaintext, '1700000000', 'fixture-nonce', $encrypted) === 0, 'WeChat XML generated using OpenSSL');
+$xml = simplexml_load_string($encrypted, SimpleXMLElement::class, LIBXML_NONET);
+check_runtime($wechat->decryptMsg((string) $xml->MsgSignature, (string) $xml->TimeStamp, (string) $xml->Nonce, $encrypted, $message, $appId) === 0
+    && $message === $plaintext && $appId === 'wx-fixture', 'WeChat signed XML round trip');
+check_runtime($wechat->decryptMsg('invalid-signature', (string) $xml->TimeStamp, (string) $xml->Nonce, $encrypted, $message, $appId)
+    === Services_Weixin_ErrorCode::$ValidateSignatureError, 'WeChat XML with invalid signature rejected');

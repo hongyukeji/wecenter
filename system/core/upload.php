@@ -638,18 +638,19 @@ class core_upload {
      */
     public function is_allowed_filetype($ignore_mime = FALSE)
     {
-        if ($this->allowed_types == '*')
-        {
-            return TRUE;
-        }
-
-        if (count($this->allowed_types) == 0 OR ! is_array($this->allowed_types))
-        {
-            $this->set_error('upload_no_file_types');
-            return FALSE;
-        }
-
         $ext = strtolower(ltrim($this->file_ext, '.'));
+        if (preg_match('/^(?:php[a-z0-9]*|phtml|pht|phar|cgi|pl|py|sh)$/', $ext)) {
+            return false;
+        }
+
+        if ($this->allowed_types == '*') {
+            return true;
+        }
+
+        if (!is_array($this->allowed_types) || !$this->allowed_types) {
+            $this->set_error('upload_no_file_types');
+            return false;
+        }
 
         if ( ! in_array($ext, $this->allowed_types))
         {

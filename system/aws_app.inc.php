@@ -38,6 +38,7 @@ class AWS_APP
 	private static $captcha;
 	private static $mail;
 	private static $user;
+	private static $crypt;
 
 	public static $session_type = 'file';
 
@@ -193,7 +194,7 @@ class AWS_APP
 		}
 
 		$class_file = $app_dir . $controller . '.php';
-		
+
 		$controller_class = str_replace('/', '_', $controller);
 
 		if (! file_exists($class_file))
@@ -205,7 +206,7 @@ class AWS_APP
 		{
 			require_once $class_file;
 		}
-		
+
 		// 解析路由查询参数
 		load_class('core_uri')->parse_args();
 
@@ -229,7 +230,7 @@ class AWS_APP
     {
 		$exception_message = "Application error\n------\nMessage: " . $exception->getMessage() . "\n------\nBuild: " . G_VERSION . " " . G_VERSION_BUILD . "\nPHP Version: " . PHP_VERSION . "\nUser Agent: " . ($_SERVER['HTTP_USER_AGENT'] ?? '') . "\n------\n" . $exception->__toString();
 
-        show_error($exception_message, $exception->getMessage());
+        show_error($exception_message);
     }
 
    	/**
@@ -266,7 +267,7 @@ class AWS_APP
 			}
 			else
 			{
-				HTTP::redirect('/account/login/url-' . base64_encode($_SERVER['REQUEST_URI']));
+				HTTP::redirect('/account/login/url-' . base64_current_path());
 			}
 		}
 	}
@@ -281,6 +282,11 @@ class AWS_APP
 	 */
 	public static function config()
 	{
+		if (!self::$config)
+		{
+			self::$config = load_class('core_config');
+		}
+
 		return self::$config;
 	}
 
@@ -490,10 +496,28 @@ class AWS_APP
 	{
 		if (!self::$db)
 		{
-			return false;
+			self::$db = load_class('core_db');
 		}
 
 		return self::$db->setObject($db_object_name);
+	}
+
+	/**
+	 * 加密处理类
+	 *
+	 * 调用 core/crypt.php
+	 *
+	 * @access	public
+	 * @return	object
+	 */
+	public static function crypt()
+	{
+		if (!self::$crypt)
+		{
+			self::$crypt = load_class('core_crypt');
+		}
+
+		return self::$crypt;
 	}
 
 	/**

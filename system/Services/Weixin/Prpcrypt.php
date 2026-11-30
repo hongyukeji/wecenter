@@ -1,122 +1,65 @@
 <?php
 
-if (!defined('IN_ANWSION'))
-{
+if (!defined('IN_ANWSION')) {
     exit();
 }
 
-/**
- * Prpcrypt class
- *
- * 提供接收和推送给公众平台消息的加解密接口.
- */
+/** Implements the public-account message format expected by WeChat. */
 class Services_Weixin_Prpcrypt
 {
-    public $key;
+    private string|false $key;
 
-    function Services_Weixin_Prpcrypt($k)
+    public function __construct(string $encodingAesKey)
     {
-        $this->key = base64_decode($k . "=");
+        $this->key = strlen($encodingAesKey) === 43 ? base64_decode($encodingAesKey . '=', true) : false;
     }
 
-    /**
-     * 对明文进行加密
-     * @param string $text 需要加密的明文
-     * @return string 加密后的密文
-     */
-    public function encrypt($text, $appid)
+    public function encrypt(string $text, string $appid): array
     {
-
-        try {
-            //获得16位随机字符串，填充到明文之前
-            $random = $this->getRandomStr();
-            $text = $random . pack("N", strlen($text)) . $text . $appid;
-            // 网络字节序
-            $size = mcrypt_get_block_size(MCRYPT_RIJNDAEL_128, MCRYPT_MODE_CBC);
-            $module = mcrypt_module_open(MCRYPT_RIJNDAEL_128, '', MCRYPT_MODE_CBC, '');
-            $iv = substr($this->key, 0, 16);
-            //使用自定义的填充方式对明文进行补位填充
-            $pkc_encoder = new Services_Weixin_PKCS7Encoder;
-            $text = $pkc_encoder->encode($text);
-            mcrypt_generic_init($module, $this->key, $iv);
-            //加密
-            $encrypted = mcrypt_generic($module, $text);
-            mcrypt_generic_deinit($module);
-            mcrypt_module_close($module);
-
-            //print(base64_encode($encrypted));
-            //使用BASE64对加密后的字符串进行编码
-            return array(Services_Weixin_ErrorCode::$OK, base64_encode($encrypted));
-        } catch (Exception $e) {
-            //print $e;
-            return array(Services_Weixin_ErrorCode::$EncryptAESError, null);
+        if ($this->key === false || strlen($this->key) !== 32) {
+            return array(Services_Weixin_ErrorCode::$IllegalAesKey, null);
         }
+
+        $message = random_bytes(16) . pack('N', strlen($text)) . $text . $appid;
+        $encoded = (new Services_Weixin_PKCS7Encoder)->encode($message);
+        $encrypted = openssl_encrypt($encoded, 'aes-256-cbc', $this->key, OPENSSL_RAW_DATA | OPENSSL_ZERO_PADDING, substr($this->key, 0, 16));
+
+        return $encrypted === false
+            ? array(Services_Weixin_ErrorCode::$EncryptAESError, null)
+            : array(Services_Weixin_ErrorCode::$OK, base64_encode($encrypted));
     }
 
-    /**
-     * 对密文进行解密
-     * @param string $encrypted 需要解密的密文
-     * @return string 解密得到的明文
-     */
-    public function decrypt($encrypted, $appid)
+    public function decrypt(string $encrypted, string $appid): array
     {
+        if ($this->key === false || strlen($this->key) !== 32) {
+            return array(Services_Weixin_ErrorCode::$IllegalAesKey, null);
+        }
 
-        try {
-            //使用BASE64对需要解密的字符串进行解码
-            $ciphertext_dec = base64_decode($encrypted);
-            $module = mcrypt_module_open(MCRYPT_RIJNDAEL_128, '', MCRYPT_MODE_CBC, '');
-            $iv = substr($this->key, 0, 16);
-            mcrypt_generic_init($module, $this->key, $iv);
-
-            //解密
-            $decrypted = mdecrypt_generic($module, $ciphertext_dec);
-            mcrypt_generic_deinit($module);
-            mcrypt_module_close($module);
-        } catch (Exception $e) {
+        $ciphertext = base64_decode($encrypted, true);
+        if ($ciphertext === false || $ciphertext === '' || strlen($ciphertext) % 32 !== 0) {
             return array(Services_Weixin_ErrorCode::$DecryptAESError, null);
         }
 
+        $plain = openssl_decrypt($ciphertext, 'aes-256-cbc', $this->key, OPENSSL_RAW_DATA | OPENSSL_ZERO_PADDING, substr($this->key, 0, 16));
+        if ($plain === false) {
+            return array(Services_Weixin_ErrorCode::$DecryptAESError, null);
+        }
 
-        try {
-            //去除补位字符
-            $pkc_encoder = new Services_Weixin_PKCS7Encoder;
-            $result = $pkc_encoder->decode($decrypted);
-            //去除16位随机字符串,网络字节序和AppId
-            if (strlen($result) < 16)
-                return "";
-            $content = substr($result, 16, strlen($result));
-            $len_list = unpack("N", substr($content, 0, 4));
-            $xml_len = $len_list[1];
-            $xml_content = substr($content, 4, $xml_len);
-            $from_appid = substr($content, $xml_len + 4);
-            if (!$appid)
-                $appid = $from_appid;
-        } catch (Exception $e) {
-            //print $e;
+        $message = (new Services_Weixin_PKCS7Encoder)->decode($plain);
+        if ($message === false || strlen($message) < 20) {
             return array(Services_Weixin_ErrorCode::$IllegalBuffer, null);
         }
-        if ($from_appid != $appid)
-            return array(Services_Weixin_ErrorCode::$ValidateAppidError, null);
-        return array(0, $xml_content, $appid);
-    }
 
-
-    /**
-     * 随机生成16位字符串
-     * @return string 生成的字符串
-     */
-    function getRandomStr()
-    {
-
-        $str = "";
-        $str_pol = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyz";
-        $max = strlen($str_pol) - 1;
-        for ($i = 0; $i < 16; $i++) {
-            $str .= $str_pol[mt_rand(0, $max)];
+        $length = unpack('N', substr($message, 16, 4))[1];
+        if ($length > strlen($message) - 20) {
+            return array(Services_Weixin_ErrorCode::$IllegalBuffer, null);
         }
-        return $str;
+
+        $actualAppId = substr($message, 20 + $length);
+        if ($actualAppId === '' || ($appid !== '' && !hash_equals($appid, $actualAppId))) {
+            return array(Services_Weixin_ErrorCode::$ValidateAppidError, null);
+        }
+
+        return array(Services_Weixin_ErrorCode::$OK, substr($message, 20, $length), $actualAppId);
     }
-
 }
-
-?>

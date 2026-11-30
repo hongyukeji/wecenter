@@ -53,9 +53,16 @@ class ajax extends AWS_CONTROLLER
             return;
         }
 
-        if (get_setting('upload_enable') != 'Y' OR !$_GET['id'])
-        {
-            die;
+        if (get_setting('upload_enable') != 'Y' || !is_string($_GET['id'] ?? null) || $_GET['id'] === '') {
+            http_response_code(403);
+            return;
+        }
+
+        $accessKey = $_GET['attach_access_key'] ?? null;
+        if (!is_string($accessKey) || !preg_match('/^[A-Za-z0-9_-]{1,32}$/D', $accessKey)) {
+            http_response_code(400);
+            echo json_encode(array('error' => '无效的上传标识'));
+            return;
         }
 
         switch ($_GET['id'])
@@ -140,15 +147,15 @@ class ajax extends AWS_CONTROLLER
             }
         }
 
-        $attach_id = $this->model('publish')->add_attach($_GET['id'], $upload_data['orig_name'], $_GET['attach_access_key'], time(), basename($upload_data['full_path']), $upload_data['is_image']);
+        $attach_id = $this->model('publish')->add_attach($_GET['id'], $upload_data['orig_name'], $accessKey, time(), basename($upload_data['full_path']), $upload_data['is_image']);
 
         $output = array(
             'success' => true,
-            'delete_url' => get_js_url('/publish/ajax/remove_attach/attach_id-' . base64_encode(H::encode_hash(array(
-                'attach_id' => $attach_id,
-                'access_key' => $_GET['attach_access_key']
-            )))),
-            'attach_id' => $attach_id,
+            'delete_url' => get_js_url('/publish/ajax/remove_attach/attach_id-' . AWS_APP::crypt()->encode(json_encode(array(
+                'attach_id' => (int) $attach_id,
+                'access_key' => $accessKey
+            ), JSON_THROW_ON_ERROR), null, 'attachment-delete')),
+            'attach_id' => (int) $attach_id,
             'attach_tag' => 'attach'
 
         );
@@ -185,10 +192,10 @@ class ajax extends AWS_CONTROLLER
             {
                 $article_attach[$attach_id]['class_name'] = $this->model('publish')->get_file_class($val['file_name']);
 
-                $article_attach[$attach_id]['delete_link'] = get_js_url('/publish/ajax/remove_attach/attach_id-' . base64_encode(H::encode_hash(array(
-                    'attach_id' => $attach_id,
+                $article_attach[$attach_id]['delete_link'] = get_js_url('/publish/ajax/remove_attach/attach_id-' . AWS_APP::crypt()->encode(json_encode(array(
+                    'attach_id' => (int) $attach_id,
                     'access_key' => $val['access_key']
-                ))));
+                ), JSON_THROW_ON_ERROR), null, 'attachment-delete'));
 
                 $article_attach[$attach_id]['attach_id'] = $attach_id;
                 $article_attach[$attach_id]['attach_tag'] = 'attach';
@@ -218,10 +225,10 @@ class ajax extends AWS_CONTROLLER
             {
                 $question_attach[$attach_id]['class_name'] = $this->model('publish')->get_file_class($val['file_name']);
 
-                $question_attach[$attach_id]['delete_link'] = get_js_url('/publish/ajax/remove_attach/attach_id-' . base64_encode(H::encode_hash(array(
-                    'attach_id' => $attach_id,
+                $question_attach[$attach_id]['delete_link'] = get_js_url('/publish/ajax/remove_attach/attach_id-' . AWS_APP::crypt()->encode(json_encode(array(
+                    'attach_id' => (int) $attach_id,
                     'access_key' => $val['access_key']
-                ))));
+                ), JSON_THROW_ON_ERROR), null, 'attachment-delete'));
 
                 $question_attach[$attach_id]['attach_id'] = $attach_id;
                 $question_attach[$attach_id]['attach_tag'] = 'attach';
@@ -250,10 +257,10 @@ class ajax extends AWS_CONTROLLER
             foreach ($answer_attach as $attach_id => $val)
             {
                 $answer_attach[$attach_id]['class_name'] = $this->model('publish')->get_file_class($val['file_name']);
-                $answer_attach[$attach_id]['delete_link'] = get_js_url('/publish/ajax/remove_attach/attach_id-' . base64_encode(H::encode_hash(array(
-                    'attach_id' => $attach_id,
+                $answer_attach[$attach_id]['delete_link'] = get_js_url('/publish/ajax/remove_attach/attach_id-' . AWS_APP::crypt()->encode(json_encode(array(
+                    'attach_id' => (int) $attach_id,
                     'access_key' => $val['access_key']
-                ))));
+                ), JSON_THROW_ON_ERROR), null, 'attachment-delete'));
 
                 $answer_attach[$attach_id]['attach_id'] = $attach_id;
                 $answer_attach[$attach_id]['attach_tag'] = 'attach';
@@ -267,9 +274,10 @@ class ajax extends AWS_CONTROLLER
 
     public function remove_attach_action()
     {
-        if ($attach_info = H::decode_hash(base64_decode($_GET['attach_id'])))
-        {
-            $this->model('publish')->remove_attach($attach_info['attach_id'], $attach_info['access_key']);
+        $attachment = AWS_APP::crypt()->decodeArray($_GET['attach_id'] ?? null, null, 'attachment-delete');
+        if (!is_int($attachment['attach_id'] ?? null) || !is_string($attachment['access_key'] ?? null)
+            || !$this->model('publish')->remove_attach($attachment['attach_id'], $attachment['access_key'])) {
+            H::ajax_json_output(AWS_APP::RSM(null, -1, AWS_APP::lang()->_t('文件未找到')));
         }
 
         H::ajax_json_output(AWS_APP::RSM(null, 1, null));
@@ -803,7 +811,7 @@ class ajax extends AWS_CONTROLLER
             ), 1, null));
         }
 
-        $this->model('article')->update_article($article_info['id'], $_POST['title'], $_POST['message'], $_POST['topics'], $_POST['category_id'], $this->user_info['permission']['create_topic']);
+        $this->model('article')->update_article($article_info['id'], $this->user_id, $_POST['title'], $_POST['message'], $_POST['topics'], $_POST['category_id'], $this->user_info['permission']['create_topic']);
 
         if ($_POST['attach_access_key'])
         {
