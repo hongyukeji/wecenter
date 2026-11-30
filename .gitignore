@@ -1,0 +1,17 @@
+# Local editor and operating-system files
+/.idea/
+/.DS_Store
+.DS_Store
+
+# Site data and runtime configuration
+/uploads/
+/cache/
+/tmp/
+/logreport/
+/system/config.inc.php
+/system/config/database.php
+/system/config/install.lock.php
+/.env
+/.env.*
+*.sql.gz
+*.log
