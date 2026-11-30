@@ -55,8 +55,6 @@ class main extends AWS_CONTROLLER
 			{
 				$item_ids[] = $val['item_id'];
 			}
-
-			TPL::assign('list', $action_list);
 		}
 		else
 		{
@@ -66,14 +64,17 @@ class main extends AWS_CONTROLLER
 			}
 		}
 
-		if ($item_ids)
+		TPL::assign('list', is_array($action_list) ? $action_list : array());
+
+		if (!empty($item_ids))
 		{
 			$favorite_items_tags = $this->model('favorite')->get_favorite_items_tags_by_item_id($this->user_id, $item_ids);
 
 			TPL::assign('favorite_items_tags', $favorite_items_tags);
 		}
 
-		TPL::assign('favorite_tags', $this->model('favorite')->get_favorite_tags($this->user_id));
+		$favorite_tags = $this->model('favorite')->get_favorite_tags($this->user_id);
+		TPL::assign('favorite_tags', is_array($favorite_tags) ? $favorite_tags : array());
 
 		TPL::assign('pagination', AWS_APP::pagination()->initialize(array(
 			'base_url' => get_js_url('/favorite/tag-' . $_GET['tag']),

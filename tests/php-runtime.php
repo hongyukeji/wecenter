@@ -60,3 +60,26 @@ check_runtime($wechat->decryptMsg((string) $xml->MsgSignature, (string) $xml->Ti
     && $message === $plaintext && $appId === 'wx-fixture', 'WeChat signed XML round trip');
 check_runtime($wechat->decryptMsg('invalid-signature', (string) $xml->TimeStamp, (string) $xml->Nonce, $encrypted, $message, $appId)
     === Services_Weixin_ErrorCode::$ValidateSignatureError, 'WeChat XML with invalid signature rejected');
+
+$originalPage = $_GET['page'] ?? null;
+$pagination = (new ReflectionClass(core_pagination::class))->newInstanceWithoutConstructor();
+$pagination->initialize(array('base_url' => '/category/', 'total_rows' => '23', 'per_page' => '10'));
+$_GET['page'] = '2';
+$links = $pagination->create_links();
+check_runtime($pagination->cur_page === 2 && str_contains($links, 'href="/category/"')
+    && str_contains($links, 'href="/category/page-3"'), 'pagination links back to page 1 from page 2');
+$_GET['page'] = '999';
+$links = $pagination->create_links();
+check_runtime($pagination->cur_page === 3 && !str_contains($links, 'page-999'), 'pagination clamps out-of-range page to last page');
+$pagination->initialize(array('total_rows' => '10'));
+check_runtime($pagination->create_links() === '', 'single-page lists have no pagination links');
+if ($originalPage === null) {
+    unset($_GET['page']);
+} else {
+    $_GET['page'] = $originalPage;
+}
+
+require_once ROOT_PATH . 'system/Services/Diff.php';
+$diff = new Services_diff('原有内容 alpha', '原有内容 bravo');
+$html = $diff->get_Text_Diff_Renderer_inline();
+check_runtime(str_contains($html, '<del>alpha</del>') && str_contains($html, '<ins>bravo</ins>'), 'topic history renders removed and added text');

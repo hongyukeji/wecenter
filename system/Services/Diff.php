@@ -32,7 +32,7 @@ class Services_diff extends Text_Diff
 		$left_lines  = explode("\n", $left_string);
 		$right_lines = explode("\n", $right_string);
 
-    	$this->Text_Diff($left_lines, $right_lines);
+        parent::__construct($left_lines, $right_lines);
     }
     
     public function get_Text_Diff_Renderer_inline()

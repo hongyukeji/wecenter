@@ -39,6 +39,10 @@ class reputation_class extends AWS_MODEL
 			return false;
 		}
 
+		$user_reputation = 0;
+		$s_agree_value = 0;
+		$s_against_value = 0;
+
 		if ($user_articles = $this->query_all('SELECT id FROM ' . get_table('article') . ' WHERE uid = ' . $user_info['uid']))
 		{
 			foreach ($user_articles as $articles_key => $articles_val)
@@ -116,7 +120,7 @@ class reputation_class extends AWS_MODEL
 						$user_topics[$topic_info['topic_id']] = array(
 							'topic_id' => $topic_info['topic_id'],
 							'count' => (intval($user_topics[$topic_info['topic_id']]['count']) + 1),
-							'agree_count' => (intval($user_topics[$topic_info['topic_id']]['agree_count']) + sizeof($articles_vote_agree_users[$articles_val['id']])),
+							'agree_count' => (intval($user_topics[$topic_info['topic_id']]['agree_count']) + count($articles_vote_agree_users[$articles_val['id']] ?? array())),
 							'thanks_count' => 0,
 							'reputation' => ($user_topics[$topic_info['topic_id']]['reputation'] + $article_reputation)
 						);

@@ -112,56 +112,25 @@ class core_pagination
 	 */
 	public function create_links()
 	{
-		// If our item count or per-page total is zero there is no need to continue.
-		if ($this->total_rows == 0 OR $this->per_page == 0)
-		{
-			return '';
-			//return $this->full_tag_open.$this->full_tag_close;
-		}
+        $totalRows = (int) $this->total_rows;
+        $perPage = (int) $this->per_page;
+        if ($totalRows <= 0 || $perPage <= 0) {
+            return '';
+        }
 
-		// Calculate the total number of pages
-		$num_pages = ceil($this->total_rows / $this->per_page);
+        $num_pages = intdiv($totalRows - 1, $perPage) + 1;
+        if ($num_pages === 1) {
+            return '';
+        }
 
-		// Is there only one page? Hm... nothing more to do here then.
-		if ($num_pages == 1)
-		{
-			return '';
-			//return $this->full_tag_open.$this->full_tag_close;
-		}
+        $requestedPage = $_GET[$this->query_string_segment] ?? 1;
+        $this->cur_page = min($num_pages, max(1, is_scalar($requestedPage) ? (int) $requestedPage : 1));
+        $this->num_links = (int) $this->num_links;
+        if ($this->num_links < 1) {
+            throw new Zend_Exception('Your number of links must be a positive number.');
+        }
 
-		if ($_GET[$this->query_string_segment] != 0)
-		{
-			$this->cur_page = $_GET[$this->query_string_segment];
-
-			// Prep the current page - no funny business!
-			$this->cur_page = (int) $this->cur_page;
-		}
-		else
-		{
-			$this->cur_page = 1;
-		}
-
-		$this->num_links = (int)$this->num_links;
-
-		if ($this->num_links < 1)
-		{
-			throw new Zend_Exception('Your number of links must be a positive number.');
-		}
-
-		if ( ! is_digits($this->cur_page))
-		{
-			$this->cur_page = 0;
-		}
-
-		// Is the page number beyond the result range?
-		// If so we show the last page
-		if ($this->cur_page > $this->total_rows)
-		{
-			$this->cur_page = ($num_pages - 1) * $this->per_page;
-		}
-
-		$uri_page_number = $this->cur_page;
-		//$this->cur_page = floor(($this->cur_page/$this->per_page) + 1);
+        $uri_page_number = $this->cur_page;
 
 		// Calculate the start and end numbers. These determine
 		// which number to start and end the digit links with
@@ -207,40 +176,17 @@ class core_pagination
 
 		}
 
-		// Render the pages
-		if ($this->display_pages !== FALSE)
-		{
-			// Write the digit links
-			for ($loop = $start -1; $loop <= $end; $loop++)
-			{
-				$i = ($loop * $this->per_page) - $this->per_page;
+        if ($this->display_pages !== false) {
+            for ($page = max(1, $start - 1); $page <= $end; $page++) {
+                if ($this->cur_page === $page) {
+                    $output .= $this->cur_tag_open . $page . $this->cur_tag_close;
+                    continue;
+                }
 
-				if ($i >= 0)
-				{
-					if ($this->cur_page == $loop)
-					{
-						$output .= $this->cur_tag_open.$loop.$this->cur_tag_close; // Current page
-					}
-					else
-					{
-						$n = ($i == 0) ? '' : $i;
-
-						$n = $n / $this->per_page + 1;	// by Anwsion
-
-						if ($n == 1)
-						{
-							$output .= $this->num_tag_open.'<a '.$this->anchor_class.'href="'.$this->base_url.'">'.$loop.'</a>'.$this->num_tag_close;
-						}
-						else
-						{
-							$n = ($n == '') ? '' : $this->prefix.$n.$this->suffix;
-
-							$output .= $this->num_tag_open.'<a '.$this->anchor_class.'href="'.$this->page_base_url.$n.'">'.$loop.'</a>'.$this->num_tag_close;
-						}
-					}
-				}
-			}
-		}
+                $url = $page === 1 ? $this->base_url : $this->page_base_url . $this->prefix . $page . $this->suffix;
+                $output .= $this->num_tag_open . '<a ' . $this->anchor_class . 'href="' . $url . '">' . $page . '</a>' . $this->num_tag_close;
+            }
+        }
 
 		// Render the "next" link
 		if ($this->next_link !== FALSE AND $this->cur_page < $num_pages)
