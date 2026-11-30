@@ -598,6 +598,78 @@ function get_table($name)
  * @param  string
  * @return mixed
  */
+function forum_unserialize_data($value)
+{
+    if (!is_string($value) || $value === '' || strlen($value) > 8 * 1024 * 1024)
+    {
+        return false;
+    }
+
+    $offset = 0;
+    if (!forum_read_serialized_value($value, $offset, 0) || $offset !== strlen($value))
+    {
+        return false;
+    }
+
+    // Accept only scalars and arrays on PHP 5.6, which has no allowed_classes option.
+    return @unserialize($value);
+}
+
+function forum_read_serialized_value($value, &$offset, $depth)
+{
+    if ($depth >= 64 || !isset($value[$offset]))
+    {
+        return false;
+    }
+
+    if (preg_match('/\G(?:N;|b:[01];|i:-?[0-9]+;|d:(?:NAN|-?INF|[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?);)/', $value, $part, 0, $offset))
+    {
+        $offset += strlen($part[0]);
+        return true;
+    }
+
+    if (preg_match('/\Gs:([0-9]{1,7}):"/', $value, $part, 0, $offset))
+    {
+        $offset += strlen($part[0]) + (int)$part[1];
+        if (substr($value, $offset, 2) !== '";')
+        {
+            return false;
+        }
+        $offset += 2;
+        return true;
+    }
+
+    if (!preg_match('/\Ga:([0-9]{1,7}):\{/', $value, $part, 0, $offset))
+    {
+        return false;
+    }
+
+    $offset += strlen($part[0]);
+    $count = (int)$part[1];
+    if ($count > (strlen($value) - $offset) / 6)
+    {
+        return false;
+    }
+    for ($i = 0; $i < $count; ++$i)
+    {
+        if (!isset($value[$offset]) || ($value[$offset] !== 'i' && $value[$offset] !== 's'))
+        {
+            return false;
+        }
+        if (!forum_read_serialized_value($value, $offset, $depth + 1)
+            || !forum_read_serialized_value($value, $offset, $depth + 1))
+        {
+            return false;
+        }
+    }
+    if (!isset($value[$offset]) || $value[$offset] !== '}')
+    {
+        return false;
+    }
+    ++$offset;
+    return true;
+}
+
 function get_setting($varname = null, $permission_check = true)
 {
 	if (! class_exists('AWS_APP', false))

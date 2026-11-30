@@ -50,7 +50,7 @@ class question_class extends AWS_MODEL
 
 		if ($questions[$question_id])
 		{
-			$questions[$question_id]['unverified_modify'] = @unserialize($questions[$question_id]['unverified_modify']);
+			$questions[$question_id]['unverified_modify'] = forum_unserialize_data($questions[$question_id]['unverified_modify']);
 
 			if (is_array($questions[$question_id]['unverified_modify']))
 			{
@@ -301,7 +301,7 @@ class question_class extends AWS_MODEL
 			return $question_info['unverified_modify'];
 		}
 
-		if ($question_info['unverified_modify'] = @unserialize($question_info['unverified_modify']))
+		if ($question_info['unverified_modify'] = forum_unserialize_data($question_info['unverified_modify']))
 		{
 			return $question_info['unverified_modify'];
 		}

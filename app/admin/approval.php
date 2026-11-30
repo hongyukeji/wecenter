@@ -105,7 +105,7 @@ class approval extends AWS_ADMIN_CONTROLLER
 						$approval_uids[$approval_list[$key]['uid']] = $approval_list[$key]['uid'];
 					}
 
-					$approval_list[$key]['unverified_modify'] = @unserialize($approval_info['unverified_modify']);
+					$approval_list[$key]['unverified_modify'] = forum_unserialize_data($approval_info['unverified_modify']);
 				}
 			}
 			else

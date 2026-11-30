@@ -775,7 +775,7 @@ class notify_class extends AWS_MODEL
 
 			foreach($notification as $key => $val)
 			{
-				$notification[$key]['data'] = unserialize($nt_data[$val['notification_id']]);
+				$notification[$key]['data'] = forum_unserialize_data($nt_data[$val['notification_id']]);
 			}
 		}
 
@@ -822,7 +822,7 @@ class notify_class extends AWS_MODEL
 		{
 			foreach($extra_data as $key => $val)
 			{
-				$notification_data[$val['notification_id']]['data'] = unserialize($val['data']);
+				$notification_data[$val['notification_id']]['data'] = forum_unserialize_data($val['data']);
 			}
 		}
 

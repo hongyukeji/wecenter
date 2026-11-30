@@ -14,6 +14,31 @@
 
 class FORMAT
 {
+    public static function sanitize_html($html)
+    {
+        if ($html === null || $html === false || $html === '')
+        {
+            return '';
+        }
+
+        static $purifier;
+        if (!$purifier)
+        {
+            require_once dirname(__DIR__) . '/HTMLPurifier/library/HTMLPurifier.auto.php';
+            $config = HTMLPurifier_Config::createDefault();
+            $config->set('Cache.DefinitionImpl', null);
+            $config->set('Core.Encoding', 'UTF-8');
+            $config->set('URI.AllowedSchemes', array('http' => true, 'https' => true, 'mailto' => true));
+            $config->set('HTML.Allowed', 'a[href|title|target|rel|class],abbr[title],b,strong,i,em,u,del,s,strike,blockquote[cite|class],p[class],div[class],span[class],br,hr,pre[class],code[class],ul,ol[start],li,h1,h2,h3,h4,h5,h6,table[class],caption,thead,tbody,tfoot,tr,th[colspan|rowspan|scope],td[colspan|rowspan],img[src|alt|title|width|height|class]');
+            $config->set('Attr.AllowedFrameTargets', array('_blank'));
+            $config->set('HTML.TargetNoopener', true);
+            $config->set('HTML.TargetNoreferrer', true);
+            $purifier = new HTMLPurifier($config);
+        }
+
+        return $purifier->purify($html);
+    }
+
 	public static function parse_links($str)
 	{
 		$str = @preg_replace_callback('/(?<!!!\[\]\(|"|\'|\)|>)(https?:\/\/[-a-zA-Z0-9@:;%_\+.~#?\&\/\/=!]+)(?!"|\'|\)|>)/i', 'parse_link_callback', $str);
@@ -81,7 +106,8 @@ class FORMAT
 			return false;
 		}
 
-        return $format_url ? self::parse_links(load_class('Services_BBCode')->parse($text)) : load_class('Services_BBCode')->parse($text);
+        $html = load_class('Services_BBCode')->parse($text);
+        return self::sanitize_html($format_url ? self::parse_links($html) : $html);
 	}
 
 	// 兼容旧版本

@@ -699,7 +699,7 @@ class publish_class extends AWS_MODEL
 		{
 			foreach ($approval_list AS $key => $val)
 			{
-				$approval_list[$key]['data'] = unserialize($val['data']);
+				$approval_list[$key]['data'] = forum_unserialize_data($val['data']);
 			}
 		}
 
@@ -710,7 +710,7 @@ class publish_class extends AWS_MODEL
 	{
 		if ($approval_item = $this->fetch_row('approval', 'id = ' . intval($id)))
 		{
-			$approval_item['data'] = unserialize($approval_item['data']);
+			$approval_item['data'] = forum_unserialize_data($approval_item['data']);
 		}
 
 		return $approval_item;

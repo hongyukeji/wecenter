@@ -182,7 +182,7 @@
 
 								<div class="tab-pane" id="about">
 									<div class="aw-topic-detail-about text-color-666 markitup-box">
-										<?php echo $this->topic_info['topic_description']; ?>
+										<?php echo FORMAT::sanitize_html($this->topic_info['topic_description']); ?>
 									</div>
 								</div>
 							</div>

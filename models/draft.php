@@ -59,7 +59,7 @@ class draft_class extends AWS_MODEL
 
 		if ($draft['data'])
 		{
-			$draft['data'] = unserialize($draft['data']);
+			$draft['data'] = forum_unserialize_data($draft['data']);
 		}
 
 		return $draft;
@@ -107,7 +107,7 @@ class draft_class extends AWS_MODEL
 			{
 				if ($val['data'])
 				{
-					$draft[$key]['data'] = unserialize($val['data']);
+					$draft[$key]['data'] = forum_unserialize_data($val['data']);
 				}
 			}
 		}

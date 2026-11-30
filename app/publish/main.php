@@ -110,7 +110,7 @@ class main extends AWS_CONTROLLER
 
 		TPL::assign('question_info', $question_info);
 
-		TPL::assign('recent_topics', @unserialize($this->user_info['recent_topics']));
+		TPL::assign('recent_topics', forum_unserialize_data($this->user_info['recent_topics']));
 
 		TPL::output('publish/index');
 	}
@@ -183,7 +183,7 @@ class main extends AWS_CONTROLLER
 			TPL::import_js('js/fileupload.js');
 		}
 
-		TPL::assign('recent_topics', @unserialize($this->user_info['recent_topics']));
+		TPL::assign('recent_topics', forum_unserialize_data($this->user_info['recent_topics']));
 
 		TPL::assign('article_info', $article_info);
 

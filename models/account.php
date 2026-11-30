@@ -329,7 +329,7 @@ class account_class extends AWS_MODEL
 
         if ($user_info['email_settings'])
         {
-            $user_info['email_settings'] = unserialize($user_info['email_settings']);
+            $user_info['email_settings'] = forum_unserialize_data($user_info['email_settings']);
         }
         else
         {
@@ -338,7 +338,7 @@ class account_class extends AWS_MODEL
 
         if ($user_info['weixin_settings'])
         {
-            $user_info['weixin_settings'] = unserialize($user_info['weixin_settings']);
+            $user_info['weixin_settings'] = forum_unserialize_data($user_info['weixin_settings']);
         }
         else
         {
@@ -408,7 +408,7 @@ class account_class extends AWS_MODEL
 
                 if ($val['email_settings'])
                 {
-                    $val['email_settings'] = unserialize($val['email_settings']);
+                    $val['email_settings'] = forum_unserialize_data($val['email_settings']);
                 }
                 else
                 {
@@ -417,7 +417,7 @@ class account_class extends AWS_MODEL
 
                 if ($val['weixin_settings'])
                 {
-                    $val['weixin_settings'] = unserialize($val['weixin_settings']);
+                    $val['weixin_settings'] = forum_unserialize_data($val['weixin_settings']);
                 }
                 else
                 {
@@ -483,7 +483,7 @@ class account_class extends AWS_MODEL
             return array('data' => array());
         }
 
-        $setting['data'] = unserialize($setting['data']);
+        $setting['data'] = forum_unserialize_data($setting['data']);
 
         if (!$setting['data'])
         {
@@ -905,12 +905,12 @@ class account_class extends AWS_MODEL
 
                 if ($val['email_settings'])
                 {
-                    $data[$val['uid']]['email_settings'] = unserialize($val['email_settings']);
+                    $data[$val['uid']]['email_settings'] = forum_unserialize_data($val['email_settings']);
                 }
 
                 if ($val['weixin_settings'])
                 {
-                    $data[$val['uid']]['weixin_settings'] = unserialize($val['weixin_settings']);
+                    $data[$val['uid']]['weixin_settings'] = forum_unserialize_data($val['weixin_settings']);
                 }
 
                 $uids[] = $val['uid'];
@@ -1194,7 +1194,7 @@ class account_class extends AWS_MODEL
 
             if ($user_group['permission'])
             {
-                $user_group['permission'] = unserialize($user_group['permission']);
+                $user_group['permission'] = forum_unserialize_data($user_group['permission']);
             }
 
             AWS_APP::cache()->set('user_group_' . intval($group_id), $user_group, get_setting('cache_level_normal'), 'users_group');
@@ -1361,7 +1361,7 @@ class account_class extends AWS_MODEL
 
         if ($user_info['recent_topics'])
         {
-            $recent_topics = unserialize($user_info['recent_topics']);
+            $recent_topics = forum_unserialize_data($user_info['recent_topics']);
         }
 
         $new_recent_topics[0] = $topic_title;

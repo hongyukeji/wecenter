@@ -136,7 +136,7 @@ class weixin_class extends AWS_MODEL
 
                     if ($account_info['weixin_mp_menu'])
                     {
-                        $accounts_info[$account_info['id']]['weixin_mp_menu'] = unserialize($account_info['weixin_mp_menu']);
+                        $accounts_info[$account_info['id']]['weixin_mp_menu'] = forum_unserialize_data($account_info['weixin_mp_menu']);
                     }
                 }
             }
@@ -1584,7 +1584,7 @@ class weixin_class extends AWS_MODEL
             }
             else
             {
-                $msgs_details[$msg_id]['main_msg'] = unserialize($msgs_details[$msg_id]['main_msg']);
+                $msgs_details[$msg_id]['main_msg'] = forum_unserialize_data($msgs_details[$msg_id]['main_msg']);
             }
 
             if (!$msgs_details[$msg_id]['articles_info'])
@@ -1593,7 +1593,7 @@ class weixin_class extends AWS_MODEL
             }
             else
             {
-                $msgs_details[$msg_id]['articles_info'] = unserialize($msgs_details[$msg_id]['articles_info']);
+                $msgs_details[$msg_id]['articles_info'] = forum_unserialize_data($msgs_details[$msg_id]['articles_info']);
             }
 
             if (!$msgs_details[$msg_id]['questions_info'])
@@ -1602,7 +1602,7 @@ class weixin_class extends AWS_MODEL
             }
             else
             {
-                $msgs_details[$msg_id]['questions_info'] = unserialize($msgs_details[$msg_id]['questions_info']);
+                $msgs_details[$msg_id]['questions_info'] = forum_unserialize_data($msgs_details[$msg_id]['questions_info']);
             }
         }
 

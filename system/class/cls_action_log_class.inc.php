@@ -223,7 +223,7 @@ class ACTION_LOG
 			{
 				if ($val['addon_data'])
 				{
-					$val['addon_data'] = unserialize($val['addon_data']);
+					$val['addon_data'] = forum_unserialize_data($val['addon_data']);
 				}
 
 				$result[$val['history_id']] = $val;

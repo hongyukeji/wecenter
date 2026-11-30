@@ -44,7 +44,7 @@
 	<div class="mod-body clearfix">
 		<!-- 评论内容 -->
 		<div class="markitup-box">
-			<?php echo $this->answer_info['answer_content']; ?>
+			<?php echo FORMAT::sanitize_html($this->answer_info['answer_content']); ?>
 		</div>
 
 		<?php if ($this->answer_info['attachs']) {  ?>

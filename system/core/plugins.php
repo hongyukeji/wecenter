@@ -58,9 +58,9 @@ class core_plugins
 
 		if (file_exists($plugins_cache) AND file_exists($plugins_table_cache) AND file_exists($plugins_model_cache))
 		{
-			$this->plugins = unserialize(file_get_contents($plugins_cache));
-			$this->plugins_table = unserialize(file_get_contents($plugins_table_cache));
-			$this->plugins_model = unserialize(file_get_contents($plugins_model_cache));
+			$this->plugins = forum_unserialize_data(file_get_contents($plugins_cache));
+			$this->plugins_table = forum_unserialize_data(file_get_contents($plugins_table_cache));
+			$this->plugins_model = forum_unserialize_data(file_get_contents($plugins_model_cache));
 
 			return false;
 		}

@@ -84,7 +84,7 @@ class verify_class extends AWS_MODEL
 	{
 		if ($verify_apply = $this->fetch_row('verify_apply', 'uid = ' . intval($uid)))
 		{
-			$verify_apply['data'] = unserialize($verify_apply['data']);
+			$verify_apply['data'] = forum_unserialize_data($verify_apply['data']);
 		}
 
 		return $verify_apply;
@@ -109,7 +109,7 @@ class verify_class extends AWS_MODEL
 		{
 			foreach ($approval_list AS $key => $val)
 			{
-				$approval_list[$key]['data'] = unserialize($val['data']);
+				$approval_list[$key]['data'] = forum_unserialize_data($val['data']);
 			}
 		}
 

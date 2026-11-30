@@ -26,10 +26,11 @@ class setting_class extends AWS_MODEL
 		{
 			foreach ($system_setting as $key => $val)
 			{
-				$settings[$val['varname']] = unserialize($val['value']);
+				$settings[$val['varname']] = forum_unserialize_data($val['value']);
 			}
 		}
 
+		$settings['advanced_editor_enable'] = 'N';
 		return $settings;
 	}
 
@@ -43,7 +44,7 @@ class setting_class extends AWS_MODEL
 		foreach ($vars as $key => $val)
 		{
 			$this->update('system_setting', array(
-				'value' => serialize($val)
+				'value' => serialize($key === 'advanced_editor_enable' ? 'N' : $val)
 			), "`varname` = '" . $this->quote($key) . "'");
 		}
 
