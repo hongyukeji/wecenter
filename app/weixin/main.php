@@ -30,6 +30,12 @@ class main extends AWS_CONTROLLER
 
     public function login_qr_code_action()
     {
+        if (!weixin_login_enabled())
+        {
+            http_response_code(404);
+            return;
+        }
+
         include(AWS_PATH . 'Services/phpqrcode/qrlib.php');
 		
         QRcode::png($this->model('openid_weixin_weixin')->get_oauth_url(get_js_url('/m/weixin/qr_login/token-' . $this->model('openid_weixin_weixin')->request_client_login_token(session_id())), 'snsapi_userinfo', 'OAUTH_REDIRECT'), null, QR_ECLEVEL_L, 4);

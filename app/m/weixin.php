@@ -38,6 +38,11 @@ class weixin extends AWS_CONTROLLER
 	{
 		HTTP::no_cache_header();
 
+		if (!weixin_login_enabled())
+		{
+			H::redirect_msg(AWS_APP::lang()->_t('当前微信公众号暂不支持此功能'), '/m/login/');
+		}
+
 		TPL::import_clean();
 
 		TPL::import_css(array(

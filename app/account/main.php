@@ -131,7 +131,7 @@ class main extends AWS_CONTROLLER
 
 	public function weixin_login_action()
 	{
-		if ($this->user_id OR !get_setting('weixin_app_id') OR !get_setting('weixin_app_secret') OR get_setting('weixin_account_role') != 'service')
+		if ($this->user_id OR !weixin_login_enabled())
 		{
 			HTTP::redirect('/');
 		}
@@ -154,7 +154,7 @@ class main extends AWS_CONTROLLER
 		}
 		else if (get_setting('register_type') == 'invite' AND !$_GET['icode'])
 		{
-			if (get_setting('weixin_app_id') AND get_setting('weixin_account_role') == 'service')
+			if (weixin_login_enabled())
 			{
 				HTTP::redirect('/account/weixin_login/command-REGISTER');
 			}

@@ -72,6 +72,11 @@ class ajax extends AWS_ADMIN_CONTROLLER
             H::ajax_json_output(AWS_APP::RSM(null, -1, AWS_APP::lang()->_t('你没有访问权限, 请重新登录')));
         }
 
+        if (array_key_exists('weixin_login_enabled', $_POST) && !in_array($_POST['weixin_login_enabled'], array('Y', 'N'), true))
+        {
+            H::ajax_json_output(AWS_APP::RSM(null, -1, AWS_APP::lang()->_t('微信登录开关设置无效')));
+        }
+
         if ($_POST['upload_dir'])
         {
             $_POST['upload_dir'] = rtrim(trim($_POST['upload_dir']), '\/');

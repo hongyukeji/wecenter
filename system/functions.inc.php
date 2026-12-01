@@ -697,6 +697,16 @@ function get_setting($varname = null, $permission_check = true)
 	}
 }
 
+function weixin_login_enabled()
+{
+	$settings = get_setting(null, false);
+
+	return ($settings['weixin_login_enabled'] ?? 'Y') === 'Y'
+		&& ($settings['weixin_account_role'] ?? null) === 'service'
+		&& !empty($settings['weixin_app_id'])
+		&& !empty($settings['weixin_app_secret']);
+}
+
 // ------------------------------------------------------------------------
 
 

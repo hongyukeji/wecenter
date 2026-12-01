@@ -542,7 +542,7 @@ class main extends AWS_CONTROLLER
 			$return_url = get_js_url('/m/');
 		}
 
-		if (in_weixin() AND get_setting('weixin_app_id') AND get_setting('weixin_account_role') == 'service')
+		if (in_weixin() AND weixin_login_enabled())
 		{
 			HTTP::redirect($this->model('openid_weixin_weixin')->redirect_url($return_url));
 		}

@@ -211,7 +211,7 @@ class weixin_class extends AWS_MODEL
                 $this->user_id = $weixin_info['uid'];
             }
 
-            if (get_setting('weixin_account_role') == 'service')
+            if (weixin_login_enabled())
             {
                 $this->bind_message = '你的微信帐号没有绑定 ' . get_setting('site_name') . ' 的帐号, 请<a href="' . $this->model('openid_weixin_weixin')->get_oauth_url(get_js_url('/m/weixin/authorization/')) . '">点此绑定</a>';
             }

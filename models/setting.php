@@ -43,6 +43,16 @@ class setting_class extends AWS_MODEL
 
 		foreach ($vars as $key => $val)
 		{
+			if ($key === 'weixin_login_enabled')
+			{
+				$this->master()->db()->query(
+					"INSERT INTO `" . $this->get_table('system_setting') . "` (`varname`, `value`) VALUES (?, ?)
+					ON DUPLICATE KEY UPDATE `value` = ?",
+					array($key, serialize($val), serialize($val))
+				);
+				continue;
+			}
+
 			$this->update('system_setting', array(
 				'value' => serialize($key === 'advanced_editor_enable' ? 'N' : $val)
 			), "`varname` = '" . $this->quote($key) . "'");
